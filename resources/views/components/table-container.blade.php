@@ -1,5 +1,5 @@
-<div class="p-4 sm:p-8 bg-ocean-0/80 shadow-md sm:rounded-lg">
-    <div class="max-w-full">
+<div class="p-3 sm:p-5 bg-ocean-0/60 dark:bg-slate-900/90 border border-ocean-1/60 dark:border-slate-800 shadow-sm rounded-2xl transition-colors duration-200">
+    <div class="max-w-full space-y-3">
         {{ $slot }}
     </div>
 </div>

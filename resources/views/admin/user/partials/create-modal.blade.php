@@ -1,8 +1,8 @@
-<x-modal name="create-modal" focusable>
-    <form method="POST" action="{{ route('admin.users.store') }}" class="p-6">
+<x-modal name="create-user-modal" focusable>
+    <form method="POST" action="{{ route('admin.users.store') }}" class="p-6 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100">
         @csrf
 
-        <h2 class="text-lg font-medium text-gray-900">
+        <h2 class="text-xl font-bold text-slate-900 dark:text-white">
             {{ __('Create New User') }}
         </h2>
 
@@ -28,7 +28,7 @@
             <div>
                 <x-input-label for="create_role" :value="__('Role')" />
                 <select id="create_role" name="role"
-                    class="mt-1 block w-full border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm"
+                    class="mt-1 block w-full border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 focus:border-ocean-4 focus:ring-ocean-4 rounded-xl shadow-sm text-sm"
                     required>
                     <option value="client">{{ __('Client') }}</option>
                     <option value="admin">{{ __('Admin') }}</option>
@@ -49,14 +49,13 @@
         </div>
 
         <div class="mt-6 flex justify-end gap-3">
-            <button type="button" x-on:click="$dispatch('close')"
-                class="px-4 py-2 bg-gray-200 text-gray-800 rounded-md">
+            <x-button variant="secondary" type="button" x-on:click="$dispatch('close')">
                 {{ __('Cancel') }}
-            </button>
+            </x-button>
 
-            <x-primary-button>
+            <x-button variant="primary" type="submit">
                 {{ __('Create User') }}
-            </x-primary-button>
+            </x-button>
         </div>
     </form>
 </x-modal>

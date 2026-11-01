@@ -5,14 +5,14 @@
     'actionUrl' => null,
 ])
 
-<div {{ $attributes->merge(['class' => 'flex flex-col items-center justify-center p-12 text-center bg-white rounded-2xl border-2 border-dashed border-ocean-2/60 shadow-sm my-6']) }}>
-    <div class="w-16 h-16 rounded-full bg-ocean-1/60 text-ocean-4 flex items-center justify-center mb-4">
+<div {{ $attributes->merge(['class' => 'flex flex-col items-center justify-center p-12 text-center bg-white dark:bg-slate-800 rounded-2xl border-2 border-dashed border-ocean-2/60 dark:border-slate-700 shadow-sm my-6']) }}>
+    <div class="w-16 h-16 rounded-full bg-ocean-1/60 dark:bg-slate-700 text-ocean-4 dark:text-ocean-3 flex items-center justify-center mb-4">
         {{ $icon ?? '' }}
     </div>
-    <h3 class="text-xl sm:text-2xl font-bold text-slate-800 mb-2">
+    <h3 class="text-xl sm:text-2xl font-bold text-slate-800 dark:text-white mb-2">
         {{ $title }}
     </h3>
-    <p class="text-sm text-slate-500 max-w-md mb-6 leading-relaxed">
+    <p class="text-sm text-slate-500 dark:text-slate-400 max-w-md mb-6 leading-relaxed">
         {{ $description }}
     </p>
     @if($actionLabel && $actionUrl)
@@ -23,4 +23,3 @@
     @endif
     {{ $slot ?? '' }}
 </div>
-

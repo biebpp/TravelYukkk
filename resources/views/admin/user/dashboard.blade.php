@@ -1,7 +1,7 @@
 <x-app-layout>
     <x-slot name="header">
         <div class="flex flex-col md:flex-row w-full justify-between items-start md:items-center gap-4">
-            <h2 class="font-semibold text-xl text-gray-800 leading-tight whitespace-nowrap">
+            <h2 class="font-bold text-2xl text-slate-900 dark:text-white leading-tight whitespace-nowrap">
                 {{ __('User Dashboard') }}
             </h2>
             <div class="flex items-center gap-2 sm:gap-3 w-full md:w-auto justify-end">
@@ -13,20 +13,55 @@
         </div>
     </x-slot>
 
-    <div x-data="userManagement" @open-create-user.window="openCreateModal()">
+    <div x-data="{
+        selectedUser: { id: null, name: '', email: '', role: 'client', password: '' },
+
+        clearErrors() {
+            document.querySelectorAll('.validation-error-container').forEach(el => el.innerHTML = '');
+        },
+
+        openCreateModal() {
+            this.clearErrors();
+            this.selectedUser = { id: null, name: '', email: '', role: 'client', password: '' };
+            this.$dispatch('open-modal', 'create-user-modal');
+        },
+
+        openEditModal(user) {
+            this.clearErrors();
+            this.selectedUser = { ...user, password: '' };
+            this.$dispatch('open-modal', 'edit-user-modal');
+        },
+
+        openDeleteModal(user) {
+            this.clearErrors();
+            this.selectedUser = { ...user };
+            this.$dispatch('open-modal', 'delete-user-modal');
+        },
+
+        openViewModal(user) {
+            this.clearErrors();
+            this.selectedUser = { ...user };
+            this.$dispatch('open-modal', 'view-user-modal');
+        }
+    }" @open-create-user.window="openCreateModal()">
         <x-table-container>
             @forelse ($users as $user)
                 @if ($user->role !== 'superadmin')
                     <x-row-card>
                         <div class="w-full flex flex-row items-center gap-4">
-                            <div class="bg-indigo-100 p-2 rounded-full shadow-md">
+                            <div class="bg-indigo-100 dark:bg-slate-700 text-indigo-600 dark:text-ocean-3 p-2.5 rounded-full shadow-sm shrink-0">
                                 <x-lucide-user-round class="h-8 w-auto" />
                             </div>
                             <div class="w-full">
-                                <p class="font-semibold">{{ $user->name }}</p>
-                                <p class="text-sm text-gray-600">{{ $user->email }}</p>
+                                <div class="flex items-center gap-2">
+                                    <p class="font-bold text-slate-900 dark:text-white">{{ $user->name }}</p>
+                                    <span class="text-xs px-2 py-0.5 rounded-full font-semibold {{ $user->role === 'admin' ? 'bg-sky-100 dark:bg-sky-950/60 text-sky-700 dark:text-sky-300' : 'bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300' }}">
+                                        {{ ucfirst($user->role) }}
+                                    </span>
+                                </div>
+                                <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5">{{ $user->email }}</p>
                             </div>
-                            <div class="flex items-end gap-1" x-data="{ user: {{ Js::from($user) }} }">
+                            <div class="flex items-end gap-1 shrink-0" x-data="{ user: {{ Js::from($user) }} }">
                                 <x-primary-button x-on:click="openViewModal(user)">
                                     View
                                 </x-primary-button>
@@ -41,7 +76,7 @@
                     </x-row-card>
                 @endif
             @empty
-                <p class="text-gray-500 py-4 text-center">
+                <p class="text-slate-500 dark:text-slate-400 py-6 text-center">
                     {{ request('search') ? 'No users found matching "' . request('search') . '".' : 'There is no user.' }}
                 </p>
             @endforelse
@@ -52,34 +87,4 @@
         @include('admin.user.partials.view-modal')
         @include('admin.user.partials.delete-modal')
     </div>
-
-    <script>
-        document.addEventListener('alpine:init', () => {
-            Alpine.data('userManagement', () => ({
-                selectedUser: { id: null, name: '', email: '', role: 'client', password: '' },
-
-                clearErrors() {
-                    document.querySelectorAll('.validation-error-container').forEach(el => el.innerHTML = '');
-                },
-                openCreateModal() {
-                    this.clearErrors();
-                    this.selectedUser = { id: null, name: '', email: '', role: 'client', password: '' };
-                    this.$dispatch('open-modal', 'create-modal');
-                },
-                openEditModal(user) {
-                    this.clearErrors();
-                    this.selectedUser = { ...user, password: '' };
-                    this.$dispatch('open-modal', 'edit-modal');
-                },
-                openViewModal(user) {
-                    this.selectedUser = user;
-                    this.$dispatch('open-modal', 'view-modal');
-                },
-                openDeleteModal(user) {
-                    this.selectedUser = user;
-                    this.$dispatch('open-modal', 'delete-modal');
-                }
-            }));
-        });
-    </script>
 </x-app-layout>

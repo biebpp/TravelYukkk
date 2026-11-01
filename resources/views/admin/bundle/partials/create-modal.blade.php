@@ -1,8 +1,8 @@
 <x-modal name="create-bundle-modal" focusable>
-    <form method="POST" action="{{ route('admin.bundles.store') }}" class="p-6">
+    <form method="POST" action="{{ route('admin.bundles.store') }}" class="p-6 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100">
         @csrf
 
-        <h2 class="text-lg font-medium text-gray-900">
+        <h2 class="text-xl font-bold text-slate-900 dark:text-white">
             {{ __('Create New Tour Bundle') }}
         </h2>
 
@@ -38,24 +38,24 @@
             </div>
 
             <!-- Base Outcome / Operational Cost per Slot -->
-            <div class="p-3.5 bg-rose-50/70 border border-rose-200/80 rounded-xl space-y-1.5">
+            <div class="p-3.5 bg-rose-50/70 dark:bg-rose-950/40 border border-rose-200/80 dark:border-rose-900/60 rounded-xl space-y-1.5">
                 <div class="flex items-center justify-between">
                     <div class="flex items-center gap-1.5">
-                        <x-lucide-receipt class="w-4 h-4 text-rose-600" />
-                        <span class="text-xs font-bold text-rose-950 uppercase tracking-wide">{{ __('Base Outcome / Operational Cost (Rp)') }}</span>
+                        <x-lucide-receipt class="w-4 h-4 text-rose-600 dark:text-rose-400" />
+                        <span class="text-xs font-bold text-rose-950 dark:text-rose-200 uppercase tracking-wide">{{ __('Base Outcome / Operational Cost (Rp)') }}</span>
                     </div>
-                    <span class="text-[11px] text-rose-700 font-bold bg-white px-2 py-0.5 rounded border border-rose-200 shadow-sm" x-show="selectedBundle.price">
+                    <span class="text-[11px] text-rose-700 dark:text-rose-300 font-bold bg-white dark:bg-slate-900 px-2 py-0.5 rounded border border-rose-200 dark:border-rose-800 shadow-sm" x-show="selectedBundle.price">
                         Min 50%: Rp <span x-text="Number(selectedBundle.price * 0.5).toLocaleString('id-ID')"></span>
                     </span>
                 </div>
                 <x-text-input id="create_cost_per_slot" name="cost_per_slot" type="number" step="1" 
                     x-bind:min="selectedBundle.price ? selectedBundle.price * 0.5 : 0"
                     placeholder="e.g. 900000" class="mt-1 block w-full text-sm font-semibold"
-                    x-bind:class="selectedBundle.cost_per_slot && selectedBundle.price && Number(selectedBundle.cost_per_slot) < (Number(selectedBundle.price) * 0.5) ? 'border-rose-500 ring-1 ring-rose-500 bg-rose-50/50' : ''"
+                    x-bind:class="selectedBundle.cost_per_slot && selectedBundle.price && Number(selectedBundle.cost_per_slot) < (Number(selectedBundle.price) * 0.5) ? 'border-rose-500 ring-1 ring-rose-500 bg-rose-50/50 dark:bg-rose-950/50' : ''"
                     x-model="selectedBundle.cost_per_slot" />
-                <p class="text-[11px] text-slate-500">Standard operational cost per slot. Cannot be below 50% of the bundle price.</p>
+                <p class="text-[11px] text-slate-500 dark:text-slate-400">Standard operational cost per slot. Cannot be below 50% of the bundle price.</p>
                 <template x-if="selectedBundle.cost_per_slot && selectedBundle.price && Number(selectedBundle.cost_per_slot) < (Number(selectedBundle.price) * 0.5)">
-                    <p class="text-[11px] font-bold text-rose-600 flex items-center gap-1">
+                    <p class="text-[11px] font-bold text-rose-600 dark:text-rose-400 flex items-center gap-1">
                         <x-lucide-alert-circle class="w-3.5 h-3.5 shrink-0" />
                         <span>Cost per slot cannot be below 50% of bundle price (Min: Rp <span x-text="Number(selectedBundle.price * 0.5).toLocaleString('id-ID')"></span>)!</span>
                     </p>
@@ -66,23 +66,23 @@
             </div>
 
             <!-- Special Offer / Bulk Discount Control -->
-            <div class="p-3.5 bg-amber-50/80 border border-amber-200/80 rounded-xl space-y-2">
+            <div class="p-3.5 bg-amber-50/80 dark:bg-amber-950/40 border border-amber-200/80 dark:border-amber-900/60 rounded-xl space-y-2">
                 <div class="flex items-center gap-1.5">
                     <x-lucide-percent class="w-4 h-4 text-summer-1" />
-                    <span class="text-xs font-bold text-amber-900 uppercase tracking-wide">{{ __('Special Offer / Bulk Discount (Optional)') }}</span>
+                    <span class="text-xs font-bold text-amber-900 dark:text-amber-200 uppercase tracking-wide">{{ __('Special Offer / Bulk Discount (Optional)') }}</span>
                 </div>
                 <div class="grid grid-cols-2 gap-4">
                     <div>
                         <x-input-label for="create_discount_min_slots" :value="__('Min Slots to Qualify')" />
                         <x-text-input id="create_discount_min_slots" name="discount_min_slots" type="number" min="2" class="mt-1 block w-full text-sm"
                             placeholder="e.g. 3" x-model="selectedBundle.discount_min_slots" />
-                        <p class="text-[11px] text-amber-700/80 mt-1">Min slots required to get deal</p>
+                        <p class="text-[11px] text-amber-700/80 dark:text-amber-400 mt-1">Min slots required to get deal</p>
                     </div>
                     <div>
                         <x-input-label for="create_discount_rate" :value="__('Discount Percentage (%)')" />
                         <x-text-input id="create_discount_rate" name="discount_rate" type="number" step="0.5" min="1" max="100" class="mt-1 block w-full text-sm"
                             placeholder="e.g. 10" x-model="selectedBundle.discount_rate" />
-                        <p class="text-[11px] text-amber-700/80 mt-1">Percentage off total (e.g. 10%)</p>
+                        <p class="text-[11px] text-amber-700/80 dark:text-amber-400 mt-1">Percentage off total (e.g. 10%)</p>
                     </div>
                 </div>
             </div>
@@ -111,7 +111,7 @@
                     <template x-for="(destination, index) in selectedDestinations" :key="index">
                         <div class="flex items-center gap-2">
                             <select :name="`destination_ids[${index}]`" x-model="selectedDestinations[index]"
-                                class="block w-full border-gray-300 focus:border-indigo-500 focus:ring-indigo-500 rounded-md shadow-sm" required>
+                                class="block w-full border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 focus:border-ocean-4 focus:ring-ocean-4 rounded-xl shadow-sm text-sm" required>
                                 <option value="" disabled selected>{{ __('Select a Destination') }}</option>
                                 @foreach($destinations as $dest)
                                     <option value="{{ $dest->id }}">{{ $dest->name }}</option>
@@ -148,9 +148,9 @@
         </div>
 
         <div class="mt-6 flex justify-end gap-3">
-            <button type="button" x-on:click="$dispatch('close')" class="px-4 py-2 bg-gray-200 text-gray-800 rounded-md">
+            <x-button variant="secondary" type="button" x-on:click="$dispatch('close')">
                 {{ __('Cancel') }}
-            </button>
+            </x-button>
             <x-primary-button
                 x-bind:disabled="selectedBundle.cost_per_slot && selectedBundle.price && Number(selectedBundle.cost_per_slot) < (Number(selectedBundle.price) * 0.5)"
                 x-bind:class="selectedBundle.cost_per_slot && selectedBundle.price && Number(selectedBundle.cost_per_slot) < (Number(selectedBundle.price) * 0.5) ? 'opacity-50 cursor-not-allowed pointer-events-none' : ''">

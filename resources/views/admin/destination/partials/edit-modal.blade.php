@@ -1,9 +1,9 @@
-<x-modal name="edit-modal" focusable>
-    <form method="POST" :action="`/admin/destination/${selectedUser.id}`" class="p-6">
+<x-modal name="edit-destination-modal" focusable>
+    <form method="POST" :action="`/admin/destination/${selectedUser.id}`" class="p-6 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100">
         @csrf
         @method('PATCH')
 
-        <h2 class="text-lg font-medium text-gray-900">
+        <h2 class="text-xl font-bold text-slate-900 dark:text-white">
             {{ __('Edit Destination:') }} <span x-text="selectedUser.name"></span>
         </h2>
 

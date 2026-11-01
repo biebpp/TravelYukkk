@@ -1,8 +1,8 @@
-<x-modal name="create-modal" focusable>
-    <form method="POST" action="{{ route('admin.destinations.store') }}" class="p-6">
+<x-modal name="create-destination-modal" focusable>
+    <form method="POST" action="{{ route('admin.destinations.store') }}" class="p-6 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100">
         @csrf
 
-        <h2 class="text-lg font-medium text-gray-900">
+        <h2 class="text-xl font-bold text-slate-900 dark:text-white">
             {{ __('Create New Destination') }}
         </h2>
 

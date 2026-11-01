@@ -24,8 +24,14 @@ class ProfileUpdateRequest extends FormRequest
                 'lowercase',
                 'email',
                 'max:255',
-                Rule::unique(User::class)->ignore($this->user()->id),
+                Rule::unique(User::class)->ignore($this->user()?->id),
             ],
+            'contact' => ['nullable', 'string', 'max:50'],
+            'native' => ['nullable', 'string', 'max:255'],
+            'gender' => ['nullable', 'string', 'max:50'],
+            'birth_date' => ['nullable', 'date'],
+            'profile_photo' => ['nullable', 'image', 'mimes:jpeg,png,jpg,webp,gif', 'max:2048'],
+            'theme' => ['nullable', 'string', 'in:light,dark,system,ocean'],
         ];
     }
 }
