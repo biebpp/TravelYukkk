@@ -1,4 +1,3 @@
-<!-- Mobile Overlay -->
 <div x-show="open" x-cloak @click="open = false" x-transition:enter="transition-opacity ease-linear duration-300"
     x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100"
     x-transition:leave="transition-opacity ease-linear duration-300" x-transition:leave-start="opacity-100"
@@ -6,7 +5,6 @@
 
 <aside :class="{'translate-x-0': open, '-translate-x-full': !open}"
     class="fixed inset-y-0 left-0 z-50 w-64 h-screen bg-ocean-0 dark:bg-slate-900 border-r border-gray-100 dark:border-slate-800 flex flex-col transition-transform duration-300 ease-in-out lg:translate-x-0 shrink-0">
-    <!-- Top Profile Header -->
     <div class="py-6 px-4 bg-white dark:bg-slate-900 border-b border-gray-100 dark:border-slate-800 shrink-0 flex flex-col shadow-sm items-center justify-center text-center">
         <a href="{{ route('profile.edit') }}" class="group flex flex-col items-center">
             @if(Auth::user()->avatar_url)
@@ -23,7 +21,6 @@
         </a>
     </div>
 
-    <!-- Nav Links -->
     <nav class="flex-1 min-h-0 overflow-y-auto px-4 py-4 space-y-1">
         @if (auth()->user()->role === 'admin' || auth()->user()->role === 'superadmin')
             @if (auth()->user()->role === 'superadmin')
@@ -60,9 +57,7 @@
         @endif
     </nav>
 
-    <!-- Theme & Profile Footer -->
     <div class="p-3 border-t border-gray-100 dark:border-slate-800 bg-white/70 dark:bg-slate-900/70 space-y-2">
-        <!-- Quick Theme Switcher Pill -->
         <div x-data="{
             currentTheme: localStorage.getItem('travelyuk_theme') || '{{ auth()->user()->theme ?? 'light' }}',
             setTheme(t) {
@@ -112,5 +107,4 @@
     </div>
 </aside>
 
-<!-- Spacer on desktop -->
 <div class="hidden lg:block w-64 shrink-0 h-screen"></div>

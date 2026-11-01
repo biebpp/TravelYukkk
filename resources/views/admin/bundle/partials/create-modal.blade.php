@@ -7,7 +7,6 @@
         </h2>
 
         <div class="mt-4 space-y-4">
-            <!-- Name -->
             <div>
                 <x-input-label for="create_name" :value="__('Bundle Name')" />
                 <x-text-input id="create_name" name="name" type="text" class="mt-1 block w-full"
@@ -17,7 +16,6 @@
                 </div>
             </div>
 
-            <!-- Price & Slot -->
             <div class="grid grid-cols-2 gap-4">
                 <div>
                     <x-input-label for="create_price" :value="__('Price (Rp)')" />
@@ -37,7 +35,6 @@
                 </div>
             </div>
 
-            <!-- Base Outcome / Operational Cost per Slot -->
             <div class="p-3.5 bg-rose-50/70 dark:bg-rose-950/40 border border-rose-200/80 dark:border-rose-900/60 rounded-xl space-y-1.5">
                 <div class="flex items-center justify-between">
                     <div class="flex items-center gap-1.5">
@@ -65,7 +62,6 @@
                 </div>
             </div>
 
-            <!-- Special Offer / Bulk Discount Control -->
             <div class="p-3.5 bg-amber-50/80 dark:bg-amber-950/40 border border-amber-200/80 dark:border-amber-900/60 rounded-xl space-y-2">
                 <div class="flex items-center gap-1.5">
                     <x-lucide-percent class="w-4 h-4 text-summer-1" />
@@ -87,7 +83,6 @@
                 </div>
             </div>
 
-            <!-- Destinations Multiple Select -->
             <div x-data="{ 
                 selectedDestinations: [''],
                 addDestination() {
@@ -136,7 +131,6 @@
                 </div>
             </div>
 
-            <!-- Description -->
             <div>
                 <x-input-label for="create_description" :value="__('Description')" />
                 <x-textarea id="create_description" name="description" class="mt-1 block w-full"

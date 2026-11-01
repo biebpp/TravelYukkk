@@ -9,9 +9,7 @@ use Illuminate\Support\Facades\Hash;
 
 class SuperadminSeeder extends Seeder
 {
-    /**
-     * Run the database seeds.
-     */
+
     public function run(): void
     {
         DB::table('users')->where('email', 'superadmin@admin.com')->delete();

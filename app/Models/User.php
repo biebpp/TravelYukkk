@@ -2,7 +2,6 @@
 
 namespace App\Models;
 
-// use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -12,7 +11,7 @@ use Illuminate\Notifications\Notifiable;
 
 class User extends Authenticatable
 {
-    /** @use HasFactory<UserFactory> */
+
     use HasFactory, Notifiable;
 
     protected $table = 'users';
@@ -29,11 +28,6 @@ class User extends Authenticatable
         'remember_token'
     ];
 
-    /**
-     * Get the attributes that should be cast.
-     *
-     * @return array<string, string>
-     */
     protected function casts(): array
     {
         return [
@@ -62,9 +56,6 @@ class User extends Authenticatable
         return $this->hasOne(Client::class, 'email', 'email');
     }
 
-    /**
-     * Get or create the profile record from admins or clients table based on role.
-     */
     public function getProfileRecord(): Admin|Client
     {
         if ($this->isAdmin()) {
@@ -80,12 +71,12 @@ class User extends Authenticatable
         );
     }
 
-    /**
-     * Accessor for avatar URL.
-     */
     public function getAvatarUrlAttribute(): ?string
     {
-        $profile = $this->isAdmin() ? $this->adminProfile : $this->clientProfile;
+        $profile = $this->isAdmin()
+            ? ($this->adminProfile ?? $this->getProfileRecord())
+            : ($this->clientProfile ?? $this->getProfileRecord());
+
         if ($profile && !empty($profile->profile)) {
             if (str_starts_with($profile->profile, 'http://') || str_starts_with($profile->profile, 'https://')) {
                 return $profile->profile;

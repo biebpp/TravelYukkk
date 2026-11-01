@@ -7,7 +7,6 @@
     <form method="POST" action="{{ route('register') }}" class="space-y-4">
         @csrf
 
-        <!-- Name -->
         <div>
             <x-input-label for="name" :value="__('Full Name')" class="text-xs font-bold text-slate-700 uppercase tracking-wider mb-1" />
             <div class="relative">
@@ -20,7 +19,6 @@
             <x-input-error :messages="$errors->get('name')" class="mt-1.5" />
         </div>
 
-        <!-- Email Address -->
         <div>
             <x-input-label for="email" :value="__('Email Address')" class="text-xs font-bold text-slate-700 uppercase tracking-wider mb-1" />
             <div class="relative">
@@ -33,7 +31,6 @@
             <x-input-error :messages="$errors->get('email')" class="mt-1.5" />
         </div>
 
-        <!-- Password -->
         <div>
             <x-input-label for="password" :value="__('Password')" class="text-xs font-bold text-slate-700 uppercase tracking-wider mb-1" />
             <div class="relative">
@@ -46,7 +43,6 @@
             <x-input-error :messages="$errors->get('password')" class="mt-1.5" />
         </div>
 
-        <!-- Confirm Password -->
         <div>
             <x-input-label for="password_confirmation" :value="__('Confirm Password')" class="text-xs font-bold text-slate-700 uppercase tracking-wider mb-1" />
             <div class="relative">

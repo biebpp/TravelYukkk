@@ -23,7 +23,6 @@
     </x-slot>
 
     <div class="space-y-6 max-w-5xl mx-auto py-2">
-        <!-- Welcome Card -->
         <div class="bg-gradient-to-r from-ocean-4 to-ocean-5 rounded-2xl p-6 sm:p-8 text-white shadow-lg relative overflow-hidden">
             <div class="relative z-10 max-w-xl">
                 <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-white/20 text-white backdrop-blur-sm mb-3">
@@ -49,14 +48,12 @@
                 </div>
             </div>
 
-            <!-- Background decorative shapes -->
             <div class="absolute -right-10 -bottom-10 w-64 h-64 rounded-full bg-white/10 pointer-events-none blur-2xl"></div>
             <div class="absolute right-12 top-6 opacity-20 pointer-events-none hidden sm:block">
                 <x-lucide-palmtree class="w-36 h-36" />
             </div>
         </div>
 
-        <!-- Quick Links Grid -->
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-5">
             <a href="{{ route('client.booking') }}" class="p-5 bg-white dark:bg-slate-900 rounded-2xl border border-slate-100 dark:border-slate-800 shadow-sm hover:shadow-md hover:border-ocean-3 dark:hover:border-ocean-4 transition-all group flex flex-col justify-between">
                 <div>

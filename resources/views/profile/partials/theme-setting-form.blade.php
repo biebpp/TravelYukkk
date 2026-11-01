@@ -7,7 +7,8 @@
         this.savedNotice = true;
         setTimeout(() => this.savedNotice = false, 2500);
     }
-}">
+}"
+x-init="window.addEventListener('theme-changed', (e) => activeTheme = e.detail.theme)">
     <header class="flex items-start justify-between">
         <div>
             <h2 class="text-xl font-bold text-slate-900 dark:text-white flex items-center gap-2">
@@ -27,12 +28,10 @@
     </header>
 
     <div class="mt-6 grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <!-- Ocean Light -->
         <button type="button" @click="chooseTheme('light')"
             :class="activeTheme === 'light' ? 'border-ocean-4 ring-2 ring-ocean-4 bg-ocean-0/40 dark:bg-slate-800' : 'border-slate-200 dark:border-slate-700 hover:border-slate-300 dark:hover:border-slate-600 bg-white dark:bg-slate-800/60'"
             class="relative text-left p-4 rounded-2xl border-2 transition-all duration-200 group flex flex-col justify-between">
             <div class="w-full">
-                <!-- Theme Visual Mockup -->
                 <div class="w-full h-20 rounded-xl bg-[#CAF0F8] p-2 flex flex-col justify-between overflow-hidden shadow-inner border border-ocean-2/50 mb-3">
                     <div class="flex items-center gap-1">
                         <div class="w-2.5 h-2.5 rounded-full bg-rose-400"></div>
@@ -61,12 +60,10 @@
             <span class="mt-3 inline-block text-[11px] font-semibold text-ocean-4 uppercase tracking-wider">{{ __('Light Mode') }}</span>
         </button>
 
-        <!-- Deep Ocean Dark -->
         <button type="button" @click="chooseTheme('dark')"
             :class="activeTheme === 'dark' ? 'border-ocean-3 ring-2 ring-ocean-3 bg-ocean-5/10 dark:bg-slate-800' : 'border-slate-200 dark:border-slate-700 hover:border-slate-300 dark:hover:border-slate-600 bg-white dark:bg-slate-800/60'"
             class="relative text-left p-4 rounded-2xl border-2 transition-all duration-200 group flex flex-col justify-between">
             <div class="w-full">
-                <!-- Theme Visual Mockup -->
                 <div class="w-full h-20 rounded-xl bg-slate-950 p-2 flex flex-col justify-between overflow-hidden shadow-inner border border-slate-800 mb-3">
                     <div class="flex items-center gap-1">
                         <div class="w-2.5 h-2.5 rounded-full bg-slate-700"></div>
@@ -95,12 +92,10 @@
             <span class="mt-3 inline-block text-[11px] font-semibold text-ocean-3 uppercase tracking-wider">{{ __('Dark Mode') }}</span>
         </button>
 
-        <!-- System Sync -->
         <button type="button" @click="chooseTheme('system')"
             :class="activeTheme === 'system' ? 'border-ocean-4 ring-2 ring-ocean-4 bg-ocean-0/40 dark:bg-slate-800' : 'border-slate-200 dark:border-slate-700 hover:border-slate-300 dark:hover:border-slate-600 bg-white dark:bg-slate-800/60'"
             class="relative text-left p-4 rounded-2xl border-2 transition-all duration-200 group flex flex-col justify-between">
             <div class="w-full">
-                <!-- Theme Visual Mockup -->
                 <div class="w-full h-20 rounded-xl bg-gradient-to-r from-[#CAF0F8] to-slate-950 p-2 flex flex-col justify-between overflow-hidden shadow-inner border border-slate-300 dark:border-slate-700 mb-3">
                     <div class="flex items-center gap-1">
                         <div class="w-2.5 h-2.5 rounded-full bg-rose-400"></div>

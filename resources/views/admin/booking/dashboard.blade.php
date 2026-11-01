@@ -87,9 +87,7 @@
                                         @endif
                                     </div>
 
-                                    <!-- Financial Outcome, Deal Price & Profit Row -->
                                     <div class="flex flex-wrap items-center gap-2.5 mt-2.5 pt-2 border-t border-slate-100 dark:border-slate-700/60 text-xs">
-                                        <!-- Price / Deal Price -->
                                         <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg {{ $booking->custom_price !== null ? 'bg-amber-50 dark:bg-amber-950/50 text-amber-900 dark:text-amber-300 border border-amber-200 dark:border-amber-800' : 'bg-slate-100 dark:bg-slate-700/60 text-slate-800 dark:text-slate-200 border border-slate-200 dark:border-slate-700' }}">
                                             <x-lucide-banknote class="w-3.5 h-3.5 {{ $booking->custom_price !== null ? 'text-amber-600 dark:text-amber-400' : 'text-slate-500' }}" />
                                             <span class="text-[10px] uppercase font-bold text-slate-400">Price:</span>
@@ -101,14 +99,12 @@
                                             @endif
                                         </div>
 
-                                        <!-- Outcome / Operational Cost -->
                                         <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-rose-50 dark:bg-rose-950/50 text-rose-800 dark:text-rose-300 border border-rose-200 dark:border-rose-900/60">
                                             <x-lucide-receipt class="w-3.5 h-3.5 text-rose-500" />
                                             <span class="text-[10px] uppercase font-bold text-rose-400">Outcome:</span>
                                             <span class="font-bold">Rp {{ number_format($booking->outcome, 0, ',', '.') }}</span>
                                         </div>
 
-                                        <!-- Net Profit -->
                                         <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-50 dark:bg-emerald-950/50 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-900/60 font-bold">
                                             <x-lucide-trending-up class="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
                                             <span class="text-[10px] uppercase font-bold text-emerald-500">Profit:</span>

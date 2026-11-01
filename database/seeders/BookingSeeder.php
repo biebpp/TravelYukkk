@@ -11,9 +11,7 @@ use Illuminate\Support\Str;
 
 class BookingSeeder extends Seeder
 {
-    /**
-     * Run the database seeds.
-     */
+
     public function run(): void
     {
         $client1 = User::where('email', 'bimblue2010@gmail.com')->first()
@@ -46,8 +44,8 @@ class BookingSeeder extends Seeder
                 'name' => $client1->name,
                 'phone' => '081234567891',
                 'date' => now()->addDays(3)->format('Y-m-d'),
-                'slots' => 3, // Qualifies for 10% discount: 1.5M * 3 = 4.5M - 450k = 4.05M
-                'outcome' => 2700000, // 900k * 3 = 2.7M operational cost
+                'slots' => 3, 
+                'outcome' => 2700000, 
                 'status' => 'accepted',
                 'payment_method' => 'BCA Virtual Account',
                 'notes' => 'Tolong sediakan air mineral dan jas hujan ringan.',
@@ -59,8 +57,8 @@ class BookingSeeder extends Seeder
                 'name' => $client2->name,
                 'phone' => '081398765432',
                 'date' => now()->addDays(7)->format('Y-m-d'),
-                'slots' => 4, // Qualifies for 15% discount: 3.5M * 4 = 14M - 2.1M = 11.9M
-                'outcome' => 7800000, // Operational boat, guide, and entrance tickets
+                'slots' => 4, 
+                'outcome' => 7800000, 
                 'status' => 'accepted',
                 'payment_method' => 'Mandiri Virtual Account',
                 'notes' => 'Peserta ada 2 anak-anak, butuh pelampung ukuran S.',
@@ -72,8 +70,8 @@ class BookingSeeder extends Seeder
                 'name' => $client1->name,
                 'phone' => '081234567891',
                 'date' => now()->addDays(5)->format('Y-m-d'),
-                'slots' => 2, // 1.25M * 2 = 2.5M
-                'outcome' => 1500000, // 750k * 2 = 1.5M
+                'slots' => 2, 
+                'outcome' => 1500000, 
                 'status' => 'pending',
                 'payment_method' => 'QRIS',
                 'notes' => 'Penjemputan di lobi hotel Bromo jam 03.30 pagi.',
@@ -85,12 +83,12 @@ class BookingSeeder extends Seeder
                 'name' => $client2->name,
                 'phone' => '081398765432',
                 'date' => now()->addDays(12)->format('Y-m-d'),
-                'slots' => 2, // Standard: 4.8M * 2 = 9.6M. Admin deal: 9.0M
-                'outcome' => 5400000, // Speedboat charter & local guide fee
+                'slots' => 2, 
+                'outcome' => 5400000, 
                 'status' => 'accepted',
                 'payment_method' => 'BRI Virtual Account',
                 'notes' => 'Pemesanan grup kantor dengan harga kesepakatan admin.',
-                'custom_price' => 9000000, // Special deal price!
+                'custom_price' => 9000000, 
             ],
             [
                 'user' => $client1,

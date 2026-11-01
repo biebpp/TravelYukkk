@@ -3,7 +3,6 @@
 
 <x-head>
     <body class="bg-slate-50 font-sans text-slate-800 antialiased min-h-screen flex flex-col">
-        <!-- Top Navigation -->
         <header class="bg-white border-b border-slate-100 sticky top-0 z-30 shadow-sm">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between gap-4">
                 <a href="/" class="flex items-center gap-2 hover:opacity-90 transition">
@@ -32,7 +31,6 @@
             </div>
         </header>
 
-        <!-- Checkout Process Progress Bar -->
         <div class="bg-white border-b border-slate-100 py-3">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                 <div class="flex items-center justify-center sm:justify-start gap-2 sm:gap-4 text-xs font-semibold text-slate-500">
@@ -68,7 +66,6 @@
             $hasSpecialOffer = !empty($bundle->discount_min_slots) && !empty($bundle->discount_rate);
         @endphp
 
-        <!-- Main Booking Section (Alpine.js State) -->
         <main class="flex-1 py-8 sm:py-10" 
               x-data="{
                   basePrice: {{ (float) $bundle->price }},
@@ -109,7 +106,6 @@
                   }
               }">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                <!-- Session Alerts -->
                 @if (session('message'))
                     <div class="mb-6 p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-sm flex items-center gap-2">
                         <x-lucide-check-circle class="w-5 h-5 text-emerald-600 shrink-0" />
@@ -132,7 +128,6 @@
                 @endif
 
                 @if ($availableSlots <= 0)
-                    <!-- Sold Out Banner -->
                     <div class="bg-white rounded-2xl p-8 sm:p-12 text-center shadow-sm border border-slate-200 max-w-2xl mx-auto">
                         <div class="w-16 h-16 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center mx-auto mb-4">
                             <x-lucide-ban class="w-8 h-8" />
@@ -154,9 +149,7 @@
                         <input type="hidden" name="slots_count" x-model="slots">
 
                         <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-                            <!-- Left Column: Checkout Details (7 cols) -->
                             <div class="lg:col-span-7 xl:col-span-8 space-y-6">
-                                <!-- Card 1: Contact Information -->
                                 <div class="bg-white rounded-2xl p-6 sm:p-7 shadow-sm border border-slate-200/80">
                                     <div class="flex items-center gap-3 pb-4 border-b border-slate-100">
                                         <div class="w-9 h-9 rounded-xl bg-ocean-0 text-ocean-4 flex items-center justify-center shrink-0">
@@ -192,7 +185,6 @@
                                     </div>
                                 </div>
 
-                                <!-- Card 2: Travel Details & Slot Selector -->
                                 <div class="bg-white rounded-2xl p-6 sm:p-7 shadow-sm border border-slate-200/80">
                                     <div class="flex items-center gap-3 pb-4 border-b border-slate-100">
                                         <div class="w-9 h-9 rounded-xl bg-ocean-0 text-ocean-4 flex items-center justify-center shrink-0">
@@ -205,7 +197,6 @@
                                     </div>
 
                                     <div class="mt-5 space-y-5">
-                                        <!-- Travel Date Picker -->
                                         <div>
                                             <x-input-label for="travel_date" :value="__('Preferred Departure Date')" />
                                             <div class="relative mt-1">
@@ -217,7 +208,6 @@
                                             <x-input-error :messages="$errors->get('date')" class="mt-1.5" />
                                         </div>
 
-                                        <!-- Slots Selector with Bulk Discount Live Interaction -->
                                         <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                                             <div>
                                                 <span class="text-sm font-bold text-slate-800 block">Number of Travelers / Slots</span>
@@ -245,10 +235,8 @@
                                             </div>
                                         </div>
 
-                                        <!-- Special Offer Dynamic Notification Banner -->
                                         @if($hasSpecialOffer)
                                             <div>
-                                                <!-- Unlocked Banner -->
                                                 <div x-show="isDiscountEligible" x-cloak
                                                      class="p-4 rounded-xl bg-emerald-50 border border-emerald-200 flex items-center gap-3 transition">
                                                     <div class="w-8 h-8 rounded-lg bg-emerald-500 text-white flex items-center justify-center shrink-0">
@@ -262,7 +250,6 @@
                                                     </div>
                                                 </div>
 
-                                                <!-- Hint Banner (when threshold not met) -->
                                                 <div x-show="!isDiscountEligible" x-cloak
                                                      class="p-4 rounded-xl bg-amber-50 border border-amber-200 flex items-center gap-3 transition">
                                                     <div class="w-8 h-8 rounded-lg bg-summer-1 text-white flex items-center justify-center shrink-0">
@@ -278,7 +265,6 @@
                                             </div>
                                         @endif
 
-                                        <!-- Special Notes -->
                                         <div>
                                             <x-input-label for="special_notes" :value="__('Special Requests / Notes (Optional)')" />
                                             <x-textarea id="special_notes" name="notes" rows="2" class="mt-1 block w-full text-sm"
@@ -288,7 +274,6 @@
                                     </div>
                                 </div>
 
-                                <!-- Card 3: Payment Method Selection -->
                                 <div class="bg-white rounded-2xl p-6 sm:p-7 shadow-sm border border-slate-200/80">
                                     <div class="flex items-center gap-3 pb-4 border-b border-slate-100">
                                         <div class="w-9 h-9 rounded-xl bg-ocean-0 text-ocean-4 flex items-center justify-center shrink-0">
@@ -329,7 +314,6 @@
                                     </div>
                                 </div>
 
-                                <!-- Action Buttons -->
                                 <div class="p-6 rounded-2xl bg-white border border-slate-200 shadow-sm flex flex-col sm:flex-row items-center justify-between gap-4">
                                     <div>
                                         <span class="text-xs text-slate-400 block">Total Due</span>
@@ -355,10 +339,8 @@
                                 </div>
                             </div>
 
-                            <!-- Right Column: Sticky Order Summary (5 cols) -->
                             <div class="lg:col-span-5 xl:col-span-4 sticky top-24 space-y-4">
                                 <div class="bg-white rounded-2xl overflow-hidden shadow-sm border border-slate-200/80">
-                                    <!-- Bundle Thumbnail Header -->
                                     <div class="relative h-44 w-full overflow-hidden bg-slate-100">
                                         <img src="{{ $coverImage }}" alt="{{ $bundle->name }}" class="w-full h-full object-cover">
                                         <div class="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-black/20 to-transparent"></div>
@@ -380,7 +362,6 @@
                                         </div>
                                     </div>
 
-                                    <!-- Bundle Details & Destinations -->
                                     <div class="p-5 border-b border-slate-100">
                                         <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider block mb-2">Destinations Included</span>
                                         <div class="flex flex-wrap gap-1.5">
@@ -395,7 +376,6 @@
                                         </div>
                                     </div>
 
-                                    <!-- Price Breakdown Summary -->
                                     <div class="p-5 space-y-3 text-xs sm:text-sm">
                                         <h5 class="text-xs font-bold text-slate-900 uppercase tracking-wider">Price Details</h5>
 
@@ -420,7 +400,6 @@
                                             </span>
                                         </div>
 
-                                        <!-- Bulk Discount line item -->
                                         <div x-show="isDiscountEligible" x-cloak class="flex items-center justify-between text-emerald-600 font-bold bg-emerald-50 px-2.5 py-1.5 rounded-lg border border-emerald-200">
                                             <span class="flex items-center gap-1">
                                                 <x-lucide-tag class="w-3.5 h-3.5" />

@@ -11,9 +11,7 @@
     </x-slot>
 
     <div class="space-y-6">
-        <!-- Top Financial Metric Cards -->
         <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
-            <!-- Income Card -->
             <div class="bg-white dark:bg-slate-800 rounded-2xl p-6 border border-slate-200/80 dark:border-slate-700 shadow-sm flex items-center justify-between">
                 <div>
                     <span class="text-xs font-bold text-slate-400 uppercase tracking-wider block">Total Income (Revenue)</span>
@@ -27,7 +25,6 @@
                 </div>
             </div>
 
-            <!-- Outcome Card -->
             <div class="bg-white dark:bg-slate-800 rounded-2xl p-6 border border-slate-200/80 dark:border-slate-700 shadow-sm flex items-center justify-between">
                 <div>
                     <span class="text-xs font-bold text-slate-400 uppercase tracking-wider block">Total Outcome (Operational Cost)</span>
@@ -41,7 +38,6 @@
                 </div>
             </div>
 
-            <!-- Net Profit Card -->
             <div class="bg-white dark:bg-slate-800 rounded-2xl p-6 border border-slate-200/80 dark:border-slate-700 shadow-sm flex items-center justify-between">
                 <div>
                     <span class="text-xs font-bold text-slate-400 uppercase tracking-wider block">Net Profit</span>
@@ -58,7 +54,6 @@
             </div>
         </div>
 
-        <!-- Transaction Log Table -->
         <x-table-container>
             <div class="flex items-center justify-between mb-4">
                 <div class="flex items-center gap-2">
@@ -93,7 +88,6 @@
                             </div>
                         </div>
 
-                        <!-- Financial Ledger for this Transaction -->
                         <div class="flex items-center gap-3 sm:gap-4 shrink-0 text-xs sm:text-sm self-end lg:self-center border-t lg:border-t-0 pt-2 lg:pt-0 w-full lg:w-auto justify-between lg:justify-end">
                             <div class="text-right">
                                 <span class="text-[10px] uppercase font-bold text-slate-400 block">Income</span>

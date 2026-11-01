@@ -52,13 +52,11 @@
                 </div>
             </template>
 
-            <!-- Description -->
             <div>
                 <span class="text-xs font-bold text-slate-400 uppercase tracking-wider block mb-1">Description</span>
                 <p class="text-slate-700 dark:text-slate-300 leading-relaxed bg-slate-50 dark:bg-slate-800 p-3.5 rounded-xl border border-slate-100 dark:border-slate-700 whitespace-pre-line" x-text="selectedBundle.description || 'No description provided.'"></p>
             </div>
 
-            <!-- Destinations Included -->
             <div>
                 <span class="text-xs font-bold text-slate-400 uppercase tracking-wider block mb-2">Included Destinations</span>
                 <div class="flex flex-wrap gap-1.5">

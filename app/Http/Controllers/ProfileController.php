@@ -15,9 +15,7 @@ use Illuminate\View\View;
 
 class ProfileController extends Controller
 {
-    /**
-     * Display the user's profile form.
-     */
+
     public function edit(Request $request): View
     {
         $user = $request->user();
@@ -29,9 +27,6 @@ class ProfileController extends Controller
         ]);
     }
 
-    /**
-     * Update the user's profile information.
-     */
     public function update(ProfileUpdateRequest $request): RedirectResponse
     {
         $user = $request->user();
@@ -50,18 +45,17 @@ class ProfileController extends Controller
 
         $user->save();
 
-        // Update corresponding Client or Admin profile record
         $profile = $user->isAdmin()
-            ? Admin::firstOrNew(['email' => $oldEmail])
-            : Client::firstOrNew(['email' => $oldEmail]);
+            ? (Admin::where('email', $oldEmail)->first() ?? Admin::where('email', $user->email)->first() ?? new Admin())
+            : (Client::where('email', $oldEmail)->first() ?? Client::where('email', $user->email)->first() ?? new Client());
 
         $profile->name = $user->name;
         $profile->email = $user->email;
-        $profile->contact = $request->input('contact');
-        $profile->native = $request->input('native');
-        $profile->gender = $request->input('gender');
+        $profile->contact = $request->filled('contact') ? $request->input('contact') : null;
+        $profile->native = $request->filled('native') ? $request->input('native') : null;
+        $profile->gender = $request->filled('gender') ? $request->input('gender') : null;
 
-        $birthVal = $request->input('birth_date');
+        $birthVal = $request->filled('birth_date') ? $request->input('birth_date') : null;
         if ($user->isAdmin()) {
             $profile->birth = $birthVal;
         } else {
@@ -69,7 +63,6 @@ class ProfileController extends Controller
         }
 
         if ($request->hasFile('profile_photo')) {
-            // Delete old file if exists and local
             if (!empty($profile->profile) && Storage::disk('public')->exists($profile->profile)) {
                 Storage::disk('public')->delete($profile->profile);
             }
@@ -82,9 +75,6 @@ class ProfileController extends Controller
         return Redirect::route('profile.edit')->with('status', 'profile-updated');
     }
 
-    /**
-     * Quickly update user theme preference.
-     */
     public function updateTheme(Request $request): JsonResponse
     {
         $request->validate([
@@ -101,9 +91,6 @@ class ProfileController extends Controller
         ]);
     }
 
-    /**
-     * Delete the user's account.
-     */
     public function destroy(Request $request): RedirectResponse
     {
         $request->validateWithBag('userDeletion', [
@@ -112,7 +99,6 @@ class ProfileController extends Controller
 
         $user = $request->user();
 
-        // Also clean up client/admin profile record
         if ($user->isAdmin()) {
             Admin::where('email', $user->email)->delete();
         } else {

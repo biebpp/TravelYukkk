@@ -1,14 +1,11 @@
-<x-head>
+<x-head :is-dashboard="true">
 
     <div x-data="{ open: false }" class="h-screen w-screen flex overflow-hidden bg-slate-100 dark:bg-slate-950 text-slate-800 dark:text-slate-100">
 
-        <!-- Sidebar -->
         @include('layouts.navigation')
 
-        <!-- Right Content Panel -->
         <div class="flex-1 flex flex-col min-w-0 h-full overflow-y-auto bg-slate-50 dark:bg-slate-950">
 
-            <!-- Mobile Header Bar -->
             <div
                 class="flex items-center justify-between h-16 px-4 bg-white dark:bg-slate-900 border-b border-gray-100 dark:border-slate-800 shrink-0 lg:hidden">
                 <a href="{{ route('dashboard') }}" class="flex items-center gap-2">
@@ -27,7 +24,6 @@
                 </button>
             </div>
 
-            <!-- Page Heading (Mobile) -->
             @if (isset($header))
                 <header class="block md:hidden bg-white dark:bg-slate-900 shadow shrink-0 border-b border-slate-100 dark:border-slate-800">
                     <div class="max-w-7xl mx-auto py-5 px-4 sm:px-6 lg:px-8">

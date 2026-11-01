@@ -58,9 +58,7 @@
                 </template>
             </div>
 
-            <!-- Financial Arrangement (Side-by-side row) -->
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <!-- Deal Price Field -->
                 <div class="p-4 rounded-xl border border-amber-200 dark:border-amber-900/60 bg-amber-50/50 dark:bg-amber-950/30">
                     <div class="flex items-center gap-2 mb-1.5">
                         <x-lucide-tag class="w-4 h-4 text-amber-600 dark:text-amber-400" />
@@ -85,7 +83,6 @@
                     </div>
                 </div>
 
-                <!-- Outcome / Operational Cost Field -->
                 <div class="p-4 rounded-xl border border-rose-200 dark:border-rose-900/60 bg-rose-50/50 dark:bg-rose-950/30">
                     <div class="flex items-center gap-2 mb-1.5">
                         <x-lucide-receipt class="w-4 h-4 text-rose-600 dark:text-rose-400" />
@@ -117,7 +114,6 @@
                 </div>
             </div>
 
-            <!-- Projected Financial Calculation -->
             <div class="p-3 bg-ocean-0/40 dark:bg-slate-800/60 border border-ocean-1 dark:border-slate-700 rounded-xl flex items-center justify-between text-xs">
                 <span class="font-medium text-slate-600 dark:text-slate-300">{{ __('Estimated Net Profit from this Booking:') }}</span>
                 <span class="font-bold text-emerald-600 dark:text-emerald-400 text-sm">
