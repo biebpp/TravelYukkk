@@ -9,27 +9,30 @@ class NominatimService
     private $userAgent = 'Mozzila/1.0 (bimbiru2010@gmail.com)';
 
     public function getCoordinates(string $address) {
-        $client = new Client();
-        $response = $client->get($this->nominatimUrl, [
-            'query' => [
-                'q' => $address,
-                'format' => 'json',
-                'limit' => 1
-            ],
+        try {
+            $client = new Client(['timeout' => 5.0]);
+            $response = $client->get($this->nominatimUrl, [
+                'query' => [
+                    'q' => $address,
+                    'format' => 'json',
+                    'limit' => 1
+                ],
+                'headers' => [
+                    'User-Agent' => $this->userAgent
+                ]
+            ]);
 
-            'headers' => [
-                'User-Agent' => $this->userAgent
-            ]
-        ]);
+            $data = json_decode($response->getBody(), true);
+            if (!isset($data[0])) {
+                return null;
+            }
 
-        $data = json_decode($response->getBody(), true);
-        if (!isset($data[0])) {
+            return [
+                'latitude' => $data[0]['lat'],
+                'longitude' => $data[0]['lon']
+            ];
+        } catch (\Throwable $e) {
             return null;
         }
-
-        return [
-            'latitude' => $data[0]['lat'],
-            'longitude' => $data[0]['lon']
-        ];
     }
 }

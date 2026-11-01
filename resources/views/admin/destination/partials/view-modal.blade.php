@@ -1,5 +1,80 @@
 <x-modal name="view-destination-modal" focusable maxWidth="lg">
-    <div class="p-6 sm:p-7 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100">
+    <div x-data="{
+        viewMapInstance: null,
+        viewMarkerInstance: null,
+        isLoadingMap: false,
+        mapError: null,
+
+        loadDestinationMap() {
+            const mapEl = document.getElementById('view-destination-map');
+            if (!mapEl) return;
+
+            if (!this.viewMapInstance) {
+                this.viewMapInstance = L.map(mapEl).setView([-7.9839, 112.6214], 12);
+                L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                    maxZoom: 19,
+                    attribution: '&copy; OpenStreetMap contributors'
+                }).addTo(this.viewMapInstance);
+            }
+
+            this.viewMapInstance.invalidateSize();
+
+            const address = this.selectedUser.address || this.selectedUser.name;
+            const name = this.selectedUser.name || 'Destination';
+
+            if (!address) {
+                this.mapError = 'No address provided';
+                return;
+            }
+
+            this.isLoadingMap = true;
+            this.mapError = null;
+
+            fetch('/get-coordinates?address=' + encodeURIComponent(address), {
+                headers: {
+                    'Accept': 'application/json'
+                }
+            })
+            .then(res => res.ok ? res.json() : null)
+            .then(data => {
+                if (data && data.latitude && data.longitude) {
+                    const lat = parseFloat(data.latitude);
+                    const lng = parseFloat(data.longitude);
+
+                    this.viewMapInstance.setView([lat, lng], 14);
+
+                    if (this.viewMarkerInstance) {
+                        this.viewMarkerInstance.setLatLng([lat, lng]);
+                    } else {
+                        this.viewMarkerInstance = L.marker([lat, lng]).addTo(this.viewMapInstance);
+                    }
+
+                    this.viewMarkerInstance.bindPopup(`<b>${name}</b><br><span class='text-xs text-slate-600'>${address}</span>`).openPopup();
+                } else {
+                    this.mapError = 'Location coordinates not found for this address.';
+                }
+            })
+            .catch(() => {
+                this.mapError = 'Could not fetch location coordinates.';
+            })
+            .finally(() => {
+                this.isLoadingMap = false;
+                if (this.viewMapInstance) {
+                    setTimeout(() => this.viewMapInstance.invalidateSize(), 150);
+                }
+            });
+        }
+    }"
+    x-init="
+        window.addEventListener('open-modal', (e) => {
+            if (e.detail === 'view-destination-modal') {
+                setTimeout(() => {
+                    loadDestinationMap();
+                }, 250);
+            }
+        });
+    "
+    class="p-6 sm:p-7 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100">
         <div class="flex items-start justify-between pb-4 border-b border-slate-100 dark:border-slate-800">
             <div class="flex items-center gap-3">
                 <div class="w-10 h-10 rounded-xl bg-ocean-1/60 dark:bg-slate-800 text-ocean-4 dark:text-ocean-3 flex items-center justify-center shrink-0">
@@ -37,9 +112,16 @@
             </div>
 
             <div>
-                <span class="text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider block mb-2">{{ __('Map Location:') }}</span>
-                <div class="whitespace-pre-line bg-slate-50 dark:bg-slate-800 p-2 rounded-xl border border-slate-200 dark:border-slate-700 overflow-hidden">
-                    <div id="view-map" style="width: 100%; height: 260px" class="map rounded-lg w-full"></div>
+                <div class="flex items-center justify-between mb-2">
+                    <span class="text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider">{{ __('Map Location:') }}</span>
+                    <span x-show="isLoadingMap" class="text-xs text-ocean-4 flex items-center gap-1 font-semibold">
+                        <x-lucide-loader-2 class="w-3.5 h-3.5 animate-spin" />
+                        <span>Locating...</span>
+                    </span>
+                    <span x-show="mapError" x-text="mapError" class="text-xs text-amber-600 font-medium"></span>
+                </div>
+                <div class="bg-slate-50 dark:bg-slate-800 p-2 rounded-xl border border-slate-200 dark:border-slate-700 overflow-hidden shadow-inner">
+                    <div id="view-destination-map" style="width: 100%; height: 260px;" class="w-full rounded-lg"></div>
                 </div>
             </div>
         </div>
