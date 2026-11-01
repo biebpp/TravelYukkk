@@ -10,9 +10,22 @@ use Illuminate\Support\Facades\DB;
 
 class TourBundleController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        $bundles = TourBundle::with('destinations')->get();
+        $search = $request->query('search');
+
+        $bundles = TourBundle::with('destinations')
+            ->when($search, function ($query, $search) {
+                $query->where(function ($q) use ($search) {
+                    $q->where('name', 'like', "%{$search}%")
+                      ->orWhere('description', 'like', "%{$search}%")
+                      ->orWhereHas('destinations', function ($d) use ($search) {
+                          $d->where('name', 'like', "%{$search}%");
+                      });
+                });
+            })
+            ->get();
+
         $destinations = Destination::all();
 
         return view('admin.bundle.dashboard', compact('bundles', 'destinations'));

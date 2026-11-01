@@ -14,15 +14,15 @@ class SuperadminSeeder extends Seeder
      */
     public function run(): void
     {
-        // DB::table("users")->delete(
-        //     DB::table("users")->where('name', 'admin')->pluck('id')
-        // );
+        DB::table('users')->where('email', 'superadmin@admin.com')->delete();
 
         DB::table("users")->insert([
             'name' => 'superadmin',
             'email' => 'superadmin@admin.com',
             'password' => Hash::make("admin"),
             'role' => 'superadmin',
+            'created_at' => now(),
+            'updated_at' => now(),
         ]);
     }
 }

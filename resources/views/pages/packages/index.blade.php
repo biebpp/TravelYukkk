@@ -1,28 +1,5 @@
-<!doctype html>
-<html>
-
 <x-head>
-    <div x-data="{ 
-    selectedBundle: { 
-        id: null, 
-        name: '', 
-        description: '', 
-        price: '', 
-        slot: '', 
-        transportation_id: '', 
-        destination_ids: [] 
-    },
-    clearErrors() {
-        document.querySelectorAll('.validation-error-container').forEach(el => el.innerHTML = '');
-    },
-    openViewModal(bundle) {
-        this.selectedBundle = { 
-            ...bundle, 
-            destination_ids: bundle.destinations.map(d => d.id.toString()) 
-        };
-        $dispatch('open-modal', 'view-bundle-modal');
-    }
-}">
+    <div x-data="packagesCatalog">
         <div class="text-white">
             <div class="bg-black fixed w-full h-full -z-50">
                 <img class="w-full h-full object-fill opacity-75" src="{{ asset('images/1.png') }}"
@@ -49,13 +26,13 @@
 
                             @foreach ($bundles as $bundle)
                                 @if ($bundle->slot > 0)
-                                    <div class="bg-white pb-4 w-min h-fit">
+                                    <div class="bg-white pb-4 w-min h-fit" x-data="{ bundle: {{ Js::from($bundle) }} }">
                                         <img class="mb-2 w-64 max-w-none" src="https://placehold.co/250x250" />
                                         <div
                                             class="w-full flex flex-col px-4 text-xl justify-center items-center font-semibold gap-2">
                                             <span class="">{{ $bundle->name }}</span>
                                             <x-primary-button class="w-fit"
-                                                x-on:click="openViewModal({{ json_encode($bundle) }})">
+                                                x-on:click="openViewModal(bundle)">
                                                 {{ __('View Detail') }}
                                             </x-primary-button>
                                         </div>
@@ -68,8 +45,34 @@
                 </div>
             </div>
         </div>
+
         @include('pages.packages.partials.view-modal')
     </div>
-</x-head>
 
-</html>
+    <script>
+        document.addEventListener('alpine:init', () => {
+            Alpine.data('packagesCatalog', () => ({
+                selectedBundle: { 
+                    id: null, 
+                    name: '', 
+                    description: '', 
+                    price: '', 
+                    slot: '', 
+                    transportation_id: '', 
+                    destination_ids: [] 
+                },
+
+                clearErrors() {
+                    document.querySelectorAll('.validation-error-container').forEach(el => el.innerHTML = '');
+                },
+                openViewModal(bundle) {
+                    this.selectedBundle = { 
+                        ...bundle, 
+                        destination_ids: (bundle.destinations || []).map(d => d.id.toString()) 
+                    };
+                    this.$dispatch('open-modal', 'view-bundle-modal');
+                }
+            }));
+        });
+    </script>
+</x-head>

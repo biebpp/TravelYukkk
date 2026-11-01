@@ -1,63 +1,19 @@
-<div x-data="{ 
-    selectedBundle: { 
-        id: null, 
-        name: '', 
-        description: '', 
-        price: '', 
-        slot: '', 
-        transportation_id: '', 
-        destination_ids: [] 
-    },
-    clearErrors() {
-        document.querySelectorAll('.validation-error-container').forEach(el => el.innerHTML = '');
-    },
-    openViewModal(bundle) {
-        this.selectedBundle = { 
-            ...bundle, 
-            destination_ids: bundle.destinations.map(d => d.id.toString()) 
-        };
-        $dispatch('open-modal', 'view-bundle-modal');
-    },
-    openCreateModal() {
-        this.clearErrors();
-        this.selectedBundle = { 
-            id: null, 
-            name: '', 
-            description: '', 
-            price: '', 
-            slot: '', 
-            transportation_id: '', 
-            destination_ids: [] 
-        };
-        $dispatch('open-modal', 'create-bundle-modal');
-    },
-    openEditModal(bundle) {
-        this.clearErrors();
-        this.selectedBundle = { 
-            ...bundle, 
-            destination_ids: bundle.destinations.map(d => d.id.toString()) 
-        };
-        $dispatch('open-modal', 'edit-bundle-modal');
-    },
-    openDeleteModal(id, name) {
-        this.selectedBundle = { id, name };
-        $dispatch('open-modal', 'delete-bundle-modal');
-    }
-}">
-    <x-app-layout>
-        <x-slot name="header">
-            <div class="flex w-full justify-between items-center lg:flex-row">
-                <h2 class="font-semibold text-xl text-gray-800 leading-tight">
-                    {{ __('Tour Bundle Dashboard') }}
-                </h2>
-                <div class="flex justify-end px-12">
-                    <x-edit-button x-on:click="openCreateModal()">
-                        {{ __('Add Tour Bundle') }}
-                    </x-edit-button>
-                </div>
+<x-app-layout>
+    <x-slot name="header">
+        <div class="flex flex-col md:flex-row w-full justify-between items-start md:items-center gap-4">
+            <h2 class="font-semibold text-xl text-gray-800 leading-tight whitespace-nowrap">
+                {{ __('Tour Bundle Dashboard') }}
+            </h2>
+            <div class="flex items-center gap-2 sm:gap-3 w-full md:w-auto justify-end">
+                <x-search-bar :action="route('admin.bundles')" placeholder="Search tour bundles..." />
+                <x-edit-button x-on:click="$dispatch('open-create-bundle')">
+                    {{ __('Add Tour Bundle') }}
+                </x-edit-button>
             </div>
-        </x-slot>
+        </div>
+    </x-slot>
 
+    <div x-data="bundleManagement" @open-create-bundle.window="openCreateModal()">
         <x-table-container>
             @forelse ($bundles as $bundle)
                 <x-row-card>
@@ -83,29 +39,83 @@
                             </div>
                         </div>
 
-                        <div class="flex flex-col md:flex-row md:items-center gap-1">
-                            <x-primary-button x-on:click="openViewModal({{ json_encode($bundle) }})">
+                        <div class="flex flex-col md:flex-row md:items-center gap-1" x-data="{ bundle: {{ Js::from($bundle) }} }">
+                            <x-primary-button x-on:click="openViewModal(bundle)">
                                 View
                             </x-primary-button>
                             
-                            <x-edit-button x-on:click="openEditModal({{ json_encode($bundle) }})">
+                            <x-edit-button x-on:click="openEditModal(bundle)">
                                 Edit
                             </x-edit-button>
 
-                            <x-delete-button x-on:click="openDeleteModal({{ $bundle->id }}, '{{ addslashes($bundle->name) }}')">
+                            <x-delete-button x-on:click="openDeleteModal(bundle)">
                                 Delete
                             </x-delete-button>
                         </div>
                     </div>
                 </x-row-card>
             @empty
-                <p class="text-gray-500 py-4 text-center">There are no tour bundles available.</p>
+                <p class="text-gray-500 py-4 text-center">
+                    {{ request('search') ? 'No tour bundles found matching "' . request('search') . '".' : 'There are no tour bundles available.' }}
+                </p>
             @endforelse
         </x-table-container>
-    </x-app-layout>
 
-    @include('admin.bundle.partials.create-modal')
-    @include('admin.bundle.partials.edit-modal')
-    @include('admin.bundle.partials.view-modal')
-    @include('admin.bundle.partials.delete-modal')
-</div>
+        @include('admin.bundle.partials.create-modal')
+        @include('admin.bundle.partials.edit-modal')
+        @include('admin.bundle.partials.view-modal')
+        @include('admin.bundle.partials.delete-modal')
+    </div>
+
+    <script>
+        document.addEventListener('alpine:init', () => {
+            Alpine.data('bundleManagement', () => ({
+                selectedBundle: { 
+                    id: null, 
+                    name: '', 
+                    description: '', 
+                    price: '', 
+                    slot: '', 
+                    transportation_id: '', 
+                    destination_ids: [] 
+                },
+
+                clearErrors() {
+                    document.querySelectorAll('.validation-error-container').forEach(el => el.innerHTML = '');
+                },
+                openCreateModal() {
+                    this.clearErrors();
+                    this.selectedBundle = { 
+                        id: null, 
+                        name: '', 
+                        description: '', 
+                        price: '', 
+                        slot: '', 
+                        transportation_id: '', 
+                        destination_ids: [] 
+                    };
+                    this.$dispatch('open-modal', 'create-bundle-modal');
+                },
+                openEditModal(bundle) {
+                    this.clearErrors();
+                    this.selectedBundle = { 
+                        ...bundle, 
+                        destination_ids: (bundle.destinations || []).map(d => d.id.toString()) 
+                    };
+                    this.$dispatch('open-modal', 'edit-bundle-modal');
+                },
+                openViewModal(bundle) {
+                    this.selectedBundle = { 
+                        ...bundle, 
+                        destination_ids: (bundle.destinations || []).map(d => d.id.toString()) 
+                    };
+                    this.$dispatch('open-modal', 'view-bundle-modal');
+                },
+                openDeleteModal(bundle) {
+                    this.selectedBundle = bundle;
+                    this.$dispatch('open-modal', 'delete-bundle-modal');
+                }
+            }));
+        });
+    </script>
+</x-app-layout>

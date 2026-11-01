@@ -11,10 +11,17 @@ use Illuminate\Validation\Rule;
 
 class UserController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        // $users = User::where('role', 'client')->get();    
-        $users = User::all();
+        $search = $request->query('search');
+
+        $users = User::when($search, function ($query, $search) {
+            $query->where(function ($q) use ($search) {
+                $q->where('name', 'like', "%{$search}%")
+                  ->orWhere('email', 'like', "%{$search}%")
+                  ->orWhere('role', 'like', "%{$search}%");
+            });
+        })->get();
 
         return view("admin.user.dashboard", [
             "users" => $users,

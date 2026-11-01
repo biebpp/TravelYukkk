@@ -9,9 +9,24 @@ use Illuminate\Http\Request;
 
 class TransactionController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        $transactions = Transaction::with('user.bookings.bundle')->latest()->get();
+        $search = $request->query('search');
+
+        $transactions = Transaction::with('user.bookings.bundle')
+            ->when($search, function ($query, $search) {
+                $query->where(function ($q) use ($search) {
+                    $q->where('id', 'like', "%{$search}%")
+                      ->orWhere('payment', 'like', "%{$search}%")
+                      ->orWhere('status', 'like', "%{$search}%")
+                      ->orWhere('nominal', 'like', "%{$search}%")
+                      ->orWhereHas('user', function ($u) use ($search) {
+                          $u->where('name', 'like', "%{$search}%");
+                      });
+                });
+            })
+            ->latest()
+            ->get();
 
         $transactions->transform(function ($transaction) {
         if ($transaction->user && $transaction->user->bookings->isNotEmpty()) {

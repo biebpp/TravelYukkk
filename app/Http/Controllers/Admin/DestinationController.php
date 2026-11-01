@@ -8,8 +8,16 @@ use Illuminate\Http\Request;
 
 class DestinationController extends Controller
 {
-    public function index() {
-        $destinations = Destination::all();
+    public function index(Request $request) {
+        $search = $request->query('search');
+
+        $destinations = Destination::when($search, function ($query, $search) {
+            $query->where(function ($q) use ($search) {
+                $q->where('name', 'like', "%{$search}%")
+                  ->orWhere('address', 'like', "%{$search}%")
+                  ->orWhere('description', 'like', "%{$search}%");
+            });
+        })->get();
 
         return view("admin.destination.dashboard", [
             "destinations" => $destinations,

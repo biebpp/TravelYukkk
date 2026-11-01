@@ -5,7 +5,7 @@
 
     <body class="text-gray-900 antialiased">
         <div class="fixed w-full h-full -z-50">
-            <img class="w-full opacity-50" src="{{ asset('images/3.png') }}" alt="Background Image">
+            <img class="w-full" src="{{ asset('images/3.png') }}" alt="Background Image">
         </div>
         <div class="w-screen bg-ocean-1/40 h-screen flex flex-col justify-center items-center">
             <div class="bg-ocean-2 p-4 rounded-lg max-w-4xl w-full shadow-xl">
@@ -14,11 +14,12 @@
                         <div class="relative w-full h-full">
                             <img src="{{ asset('images/WLogo_nocut.svg') }}" alt="Logo"
                                 class="absolute bottom-4 left-1/2 -translate-x-1/2 h-18 w-auto z-20">
+
                             <div class="absolute inset-0 bg-gradient-to-b from-black/0 to-black/40 pointer-events-none">
                             </div>
 
                             <img class="flex w-full h-full object-cover" src="{{ asset('images/1.png') }}"
-                                alt="Background Image">
+                                alt="Card Image">
                         </div>
                     </div>
 

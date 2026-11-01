@@ -22,15 +22,41 @@ class BookingController extends Controller
     }
 
 
-    public function index()
+    public function index(Request $request)
     {
-        [$bundles, $bookings] = $this->callDatabase();
+        $search = $request->query('search');
+        $bundles = TourBundle::with('destinations')->get();
+        $bookings = Booking::with('bundle.destinations')
+            ->where('user_id', Auth::id())
+            ->when($search, function ($query, $search) {
+                $query->where(function ($q) use ($search) {
+                    $q->where('name', 'like', "%{$search}%")
+                        ->orWhere('status', 'like', "%{$search}%")
+                        ->orWhereHas('bundle', function ($b) use ($search) {
+                            $b->where('name', 'like', "%{$search}%");
+                        });
+                });
+            })
+            ->get();
+
         return view("client.booking", compact('bookings', 'bundles'));
     }
 
-    public function packagesIndex()
+    public function packagesIndex(Request $request)
     {
-        [$bundles] = $this->callDatabase();
+        $search = $request->query('search');
+        $bundles = TourBundle::with('destinations')
+            ->when($search, function ($query, $search) {
+                $query->where(function ($q) use ($search) {
+                    $q->where('name', 'like', "%{$search}%")
+                        ->orWhere('description', 'like', "%{$search}%")
+                        ->orWhereHas('destinations', function ($d) use ($search) {
+                            $d->where('name', 'like', "%{$search}%");
+                        });
+                });
+            })
+            ->get();
+
         return view("pages.packages.index", compact('bundles'));
     }
 
@@ -42,7 +68,7 @@ class BookingController extends Controller
         ]);
 
         $booking = Booking::create([
-            'name' => Auth::user()->name . ' is Booking For ' . $request->bundle_name,
+            'name' => Auth::user()->name,
             'bundle_id' => $request->bundle_id,
             'status' => 'payment',
             'user_id' => Auth::id(),

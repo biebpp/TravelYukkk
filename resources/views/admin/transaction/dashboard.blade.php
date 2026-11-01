@@ -1,10 +1,11 @@
 <x-app-layout>
     <x-slot name="header">
-        <div class="flex w-full justify-between items-center lg:flex-row">
-            <h2 class="font-semibold text-xl text-gray-800 leading-tight">
+        <div class="flex flex-col md:flex-row w-full justify-between items-start md:items-center gap-4">
+            <h2 class="font-semibold text-xl text-gray-800 leading-tight whitespace-nowrap">
                 {{ __('Transaction Dashboard') }}
             </h2>
-            <div class="flex justify-end px-12">
+            <div class="flex items-center gap-2 sm:gap-3 w-full md:w-auto justify-end">
+                <x-search-bar :action="route('admin.transactions')" placeholder="Search transactions..." />
                 <x-edit-button>
                     {{ __('Export to Excel') }}
                 </x-edit-button>
@@ -56,7 +57,9 @@
                 </div>
             </x-row-card>
         @empty
-            <p class="text-gray-500 py-4 text-center">There are no transaction.</p>
+            <p class="text-gray-500 py-4 text-center">
+                {{ request('search') ? 'No transactions found matching "' . request('search') . '".' : 'There are no transaction.' }}
+            </p>
         @endforelse
     </x-table-container>
 </x-app-layout>
