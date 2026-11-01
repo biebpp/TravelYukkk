@@ -38,6 +38,34 @@
                 </div>
             </div>
 
+            <!-- Base Outcome / Operational Cost per Slot -->
+            <div class="p-3.5 bg-rose-50/70 border border-rose-200/80 rounded-xl space-y-1.5">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-1.5">
+                        <x-lucide-receipt class="w-4 h-4 text-rose-600" />
+                        <span class="text-xs font-bold text-rose-950 uppercase tracking-wide">{{ __('Base Outcome / Operational Cost (Rp)') }}</span>
+                    </div>
+                    <span class="text-[11px] text-rose-700 font-bold bg-white px-2 py-0.5 rounded border border-rose-200 shadow-sm" x-show="selectedBundle.price">
+                        Min 50%: Rp <span x-text="Number(selectedBundle.price * 0.5).toLocaleString('id-ID')"></span>
+                    </span>
+                </div>
+                <x-text-input id="edit_cost_per_slot" name="cost_per_slot" type="number" step="1" 
+                    x-bind:min="selectedBundle.price ? selectedBundle.price * 0.5 : 0"
+                    placeholder="e.g. 900000" class="mt-1 block w-full text-sm font-semibold"
+                    x-bind:class="selectedBundle.cost_per_slot && selectedBundle.price && Number(selectedBundle.cost_per_slot) < (Number(selectedBundle.price) * 0.5) ? 'border-rose-500 ring-1 ring-rose-500 bg-rose-50/50' : ''"
+                    x-model="selectedBundle.cost_per_slot" />
+                <p class="text-[11px] text-slate-500">Standard operational cost per slot. Cannot be below 50% of the bundle price.</p>
+                <template x-if="selectedBundle.cost_per_slot && selectedBundle.price && Number(selectedBundle.cost_per_slot) < (Number(selectedBundle.price) * 0.5)">
+                    <p class="text-[11px] font-bold text-rose-600 flex items-center gap-1">
+                        <x-lucide-alert-circle class="w-3.5 h-3.5 shrink-0" />
+                        <span>Cost per slot cannot be below 50% of bundle price (Min: Rp <span x-text="Number(selectedBundle.price * 0.5).toLocaleString('id-ID')"></span>)!</span>
+                    </p>
+                </template>
+                <div class="validation-error-container">
+                    <x-input-error :messages="$errors->get('cost_per_slot')" class="mt-2" />
+                </div>
+            </div>
+
             <!-- Special Offer / Bulk Discount Control -->
             <div class="p-3.5 bg-amber-50/80 border border-amber-200/80 rounded-xl space-y-2">
                 <div class="flex items-center gap-1.5">
@@ -126,7 +154,9 @@
             <button type="button" x-on:click="$dispatch('close')" class="px-4 py-2 bg-gray-200 text-gray-800 rounded-md">
                 {{ __('Cancel') }}
             </button>
-            <x-primary-button>
+            <x-primary-button
+                x-bind:disabled="selectedBundle.cost_per_slot && selectedBundle.price && Number(selectedBundle.cost_per_slot) < (Number(selectedBundle.price) * 0.5)"
+                x-bind:class="selectedBundle.cost_per_slot && selectedBundle.price && Number(selectedBundle.cost_per_slot) < (Number(selectedBundle.price) * 0.5) ? 'opacity-50 cursor-not-allowed pointer-events-none' : ''">
                 {{ __('Update Bundle') }}
             </x-primary-button>
         </div>

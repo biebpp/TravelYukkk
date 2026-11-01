@@ -35,10 +35,22 @@ class BookingController extends Controller
 
     public function updateStatus(Request $request, Booking $booking)
     {
+        $bundlePrice = $booking->bundle ? (float) $booking->bundle->price : 0.0;
+        $slots = $booking->slots_count ?: 1;
+        $minOutcome = ($bundlePrice * $slots) * 0.5;
+
         $request->validate([
             'status' => 'required|in:accepted,declined,payment,pending',
             'custom_price' => 'nullable|numeric|min:0',
-            'outcome' => 'nullable|numeric|min:0',
+            'outcome' => [
+                'nullable',
+                'numeric',
+                function ($attribute, $value, $fail) use ($minOutcome) {
+                    if ($value !== null && (float) $value < $minOutcome) {
+                        $fail("The outcome cannot be below 50% of the bundle price (Minimum required: Rp " . number_format($minOutcome, 0, ',', '.') . ").");
+                    }
+                },
+            ],
         ]);
 
         $updateData = [

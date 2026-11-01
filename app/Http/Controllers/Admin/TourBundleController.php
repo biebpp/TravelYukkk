@@ -39,10 +39,22 @@ class TourBundleController extends Controller
             ]);
         }
 
+        $price = (float) $request->input('price', 0);
+        $minCost = $price * 0.5;
+
         $validated = $request->validate([
             'name' => 'required|string|max:255',
             'description' => 'required|string',
             'price' => 'required|numeric|min:0',
+            'cost_per_slot' => [
+                'nullable',
+                'numeric',
+                function ($attribute, $value, $fail) use ($minCost) {
+                    if ($value !== null && (float) $value < $minCost) {
+                        $fail("The outcome / cost per slot cannot be below 50% of the bundle price (Minimum: Rp " . number_format($minCost, 0, ',', '.') . ").");
+                    }
+                },
+            ],
             'slot' => 'nullable|integer|min:1',
             'discount_min_slots' => 'nullable|integer|min:2',
             'discount_rate' => 'nullable|numeric|min:0|max:100',
@@ -51,13 +63,16 @@ class TourBundleController extends Controller
             'destination_ids.*' => 'exists:destinations,id',
         ]);
 
-        DB::transaction(function () use ($validated) {
+        $costPerSlot = !empty($validated['cost_per_slot']) ? (float) $validated['cost_per_slot'] : ($validated['price'] * 0.5);
+
+        DB::transaction(function () use ($validated, $costPerSlot) {
             $bundle = TourBundle::create([
                 'admin_id' => auth()->id(),
                 'transportation_id' => $validated['transportation_id'] ?? null,
                 'name' => $validated['name'],
                 'description' => $validated['description'],
                 'price' => $validated['price'],
+                'cost_per_slot' => $costPerSlot,
                 'slot' => $validated['slot'] ?? null,
                 'discount_min_slots' => $validated['discount_min_slots'] ?? null,
                 'discount_rate' => $validated['discount_rate'] ?? null,
@@ -79,10 +94,22 @@ class TourBundleController extends Controller
             ]);
         }
 
+        $price = (float) $request->input('price', $bundle->price);
+        $minCost = $price * 0.5;
+
         $validated = $request->validate([
             'name' => 'required|string|max:255',
             'description' => 'required|string',
             'price' => 'required|numeric|min:0',
+            'cost_per_slot' => [
+                'nullable',
+                'numeric',
+                function ($attribute, $value, $fail) use ($minCost) {
+                    if ($value !== null && (float) $value < $minCost) {
+                        $fail("The outcome / cost per slot cannot be below 50% of the bundle price (Minimum: Rp " . number_format($minCost, 0, ',', '.') . ").");
+                    }
+                },
+            ],
             'slot' => 'nullable|integer|min:1',
             'discount_min_slots' => 'nullable|integer|min:2',
             'discount_rate' => 'nullable|numeric|min:0|max:100',
@@ -91,12 +118,15 @@ class TourBundleController extends Controller
             'destination_ids.*' => 'exists:destinations,id',
         ]);
 
-        DB::transaction(function () use ($bundle, $validated) {
+        $costPerSlot = !empty($validated['cost_per_slot']) ? (float) $validated['cost_per_slot'] : ($validated['price'] * 0.5);
+
+        DB::transaction(function () use ($bundle, $validated, $costPerSlot) {
             $bundle->update([
                 'transportation_id' => $validated['transportation_id'] ?? null,
                 'name' => $validated['name'],
                 'description' => $validated['description'],
                 'price' => $validated['price'],
+                'cost_per_slot' => $costPerSlot,
                 'slot' => $validated['slot'] ?? null,
                 'discount_min_slots' => $validated['discount_min_slots'] ?? null,
                 'discount_rate' => $validated['discount_rate'] ?? null,

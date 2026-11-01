@@ -34,6 +34,7 @@
                             </div>
                             <div class="flex flex-col md:flex-row md:items-center md:gap-4 text-sm text-gray-600 mt-1">
                                 <span><strong>Price:</strong> Rp. {{ number_format($bundle->price, 0, ',', '.') }}</span>
+                                <span><strong>Cost/Outcome:</strong> Rp. {{ number_format($bundle->cost_per_slot ?? ($bundle->price * 0.5), 0, ',', '.') }}</span>
                                 <span><strong>Slots:</strong> {{ $bundle->slot ?? 'N/A' }}</span>
                                 <span><strong>Destinations:</strong> {{ $bundle->destinations->count() }}</span>
                             </div>
@@ -83,6 +84,7 @@
                     name: '', 
                     description: '', 
                     price: '', 
+                    cost_per_slot: '',
                     slot: '', 
                     discount_min_slots: '',
                     discount_rate: '',
@@ -100,6 +102,7 @@
                         name: '', 
                         description: '', 
                         price: '', 
+                        cost_per_slot: '',
                         slot: '', 
                         discount_min_slots: '',
                         discount_rate: '',

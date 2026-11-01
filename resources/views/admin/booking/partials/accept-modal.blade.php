@@ -1,4 +1,4 @@
-<x-modal name="accept-booking-modal" focusable maxWidth="md">
+<x-modal name="accept-booking-modal" focusable maxWidth="2xl">
     <form 
         method="post" 
         x-bind:action="`/admin/booking/${selectedBooking.id}`"
@@ -52,57 +52,82 @@
                 </div>
             </div>
 
-            <!-- Custom Deal Price Input -->
-            <div class="p-3.5 bg-amber-50/80 border border-amber-200/80 rounded-xl space-y-2">
-                <div class="flex items-center gap-1.5">
-                    <x-lucide-badge-percent class="w-4 h-4 text-summer-1" />
-                    <span class="text-xs font-bold text-amber-950 uppercase tracking-wide">{{ __('Custom Deal Price (Optional)') }}</span>
+            <!-- Financial Deal & Outcome Controls (Row Layout) -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 items-start">
+                <!-- Custom Deal Price Input -->
+                <div class="p-4 bg-amber-50/80 border border-amber-200/80 rounded-xl space-y-2 h-full flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center gap-1.5 mb-1">
+                            <x-lucide-badge-percent class="w-4 h-4 text-summer-1" />
+                            <span class="text-xs font-bold text-amber-950 uppercase tracking-wide">{{ __('Custom Deal Price (Optional)') }}</span>
+                        </div>
+                        <p class="text-[11px] text-amber-900/80 leading-relaxed mb-2">
+                            {{ __('Special agreed price with client. Overrides the transaction nominal.') }}
+                        </p>
+                    </div>
+                    <div>
+                        <x-text-input 
+                            name="custom_price" 
+                            type="number" 
+                            step="1" 
+                            min="0" 
+                            placeholder="e.g. 1500000" 
+                            class="w-full text-sm font-semibold"
+                            x-model="selectedBooking.custom_price"
+                        />
+                        <p class="text-[10px] text-slate-400 mt-1">Leave empty to accept with standard total.</p>
+                    </div>
                 </div>
-                <p class="text-[11px] text-amber-900/80 leading-relaxed">
-                    {{ __('If you made a special deal with this customer, input the custom price below to override the transaction amount.') }}
-                </p>
-                <div>
-                    <x-text-input 
-                        name="custom_price" 
-                        type="number" 
-                        step="1"
-                        min="0"
-                        placeholder="e.g. 1500000" 
-                        class="w-full text-sm font-semibold"
-                        x-model="selectedBooking.custom_price"
-                    />
-                    <p class="text-[10px] text-slate-400 mt-1">Leave empty to accept with standard total.</p>
+
+                <!-- Booking Outcome / Operational Cost Input -->
+                <div class="p-4 bg-rose-50/70 border border-rose-200/80 rounded-xl space-y-2 h-full flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-1">
+                            <div class="flex items-center gap-1.5">
+                                <x-lucide-receipt class="w-4 h-4 text-rose-600" />
+                                <span class="text-xs font-bold text-rose-950 uppercase tracking-wide">{{ __('Outcome / Cost (Rp)') }}</span>
+                            </div>
+                            <span class="text-[10px] text-rose-700 font-bold bg-white px-2 py-0.5 rounded border border-rose-200 shadow-sm">
+                                Min 50%: Rp <span x-text="Number(((selectedBooking.bundle?.price || 0) * (selectedBooking.slots_count || 1) * 0.5)).toLocaleString('id-ID')"></span>
+                            </span>
+                        </div>
+                        <p class="text-[11px] text-rose-900/80 leading-relaxed mb-2">
+                            {{ __('Operational expenses for this trip. Must be at least 50% of the bundle price.') }}
+                        </p>
+                    </div>
+                    <div>
+                        <x-text-input 
+                            name="outcome" 
+                            type="number" 
+                            step="1" 
+                            x-bind:min="(selectedBooking.bundle?.price || 0) * (selectedBooking.slots_count || 1) * 0.5" 
+                            placeholder="e.g. 900000" 
+                            class="w-full text-sm font-semibold transition"
+                            x-bind:class="selectedBooking.outcome && Number(selectedBooking.outcome) < ((selectedBooking.bundle?.price || 0) * (selectedBooking.slots_count || 1) * 0.5) ? 'border-rose-500 focus:border-rose-500 focus:ring-rose-500 bg-rose-50/60 ring-1 ring-rose-500' : ''"
+                            x-model="selectedBooking.outcome"
+                        />
+
+                        <template x-if="selectedBooking.outcome && Number(selectedBooking.outcome) < ((selectedBooking.bundle?.price || 0) * (selectedBooking.slots_count || 1) * 0.5)">
+                            <p class="text-[11px] font-bold text-rose-600 mt-1.5 flex items-center gap-1">
+                                <x-lucide-alert-circle class="w-3.5 h-3.5 shrink-0" />
+                                <span>Minimum allowed outcome is 50%!</span>
+                            </p>
+                        </template>
+                    </div>
                 </div>
             </div>
 
-            <!-- Booking Outcome / Operational Cost Input -->
-            <div class="p-3.5 bg-rose-50/70 border border-rose-200/80 rounded-xl space-y-2">
-                <div class="flex items-center justify-between">
-                    <div class="flex items-center gap-1.5">
-                        <x-lucide-receipt class="w-4 h-4 text-rose-600" />
-                        <span class="text-xs font-bold text-rose-950 uppercase tracking-wide">{{ __('Operational Cost / Outcome (Rp)') }}</span>
-                    </div>
-                    <span class="text-[11px] text-rose-700 font-semibold">Expense per booking</span>
+            <!-- Projected Profit Bar (Result of Deal Price - Outcome) -->
+            <div class="p-3.5 bg-slate-50 border border-slate-200/80 rounded-xl flex items-center justify-between text-xs">
+                <div class="flex items-center gap-2">
+                    <x-lucide-trending-up class="w-4 h-4 text-emerald-600" />
+                    <span class="font-bold text-slate-700">Projected Net Profit:</span>
                 </div>
-                <p class="text-[11px] text-rose-900/80 leading-relaxed">
-                    {{ __('Estimated operational expenses for this booking (transport, guide, tickets, meals). Used to calculate net profit.') }}
-                </p>
-                <div>
-                    <x-text-input 
-                        name="outcome" 
-                        type="number" 
-                        step="1"
-                        min="0"
-                        placeholder="e.g. 900000" 
-                        class="w-full text-sm font-semibold"
-                        x-model="selectedBooking.outcome"
-                    />
-                    <div class="flex items-center justify-between text-[11px] text-slate-500 mt-1.5">
-                        <span>Projected Net Profit:</span>
-                        <span class="font-bold text-emerald-700">
-                            Rp <span x-text="Number(Math.max(0, (selectedBooking.custom_price || selectedBooking.nominal || 0) - (selectedBooking.outcome || 0))).toLocaleString('id-ID')"></span>
-                        </span>
-                    </div>
+                <div class="text-right">
+                    <span class="font-black text-sm text-emerald-700">
+                        Rp <span x-text="Number(Math.max(0, (selectedBooking.custom_price || selectedBooking.nominal || 0) - (selectedBooking.outcome || 0))).toLocaleString('id-ID')"></span>
+                    </span>
+                    <span class="text-[10px] text-slate-400 block font-normal">(Revenue - Outcome)</span>
                 </div>
             </div>
 
@@ -122,6 +147,8 @@
 
             <button 
                 type="submit"
+                x-bind:disabled="selectedBooking.outcome && Number(selectedBooking.outcome) < ((selectedBooking.bundle?.price || 0) * (selectedBooking.slots_count || 1) * 0.5)"
+                x-bind:class="selectedBooking.outcome && Number(selectedBooking.outcome) < ((selectedBooking.bundle?.price || 0) * (selectedBooking.slots_count || 1) * 0.5) ? 'opacity-50 cursor-not-allowed pointer-events-none' : ''"
                 class="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold tracking-wide shadow-md shadow-emerald-600/25 transition"
             >
                 <x-lucide-check class="w-4 h-4" />

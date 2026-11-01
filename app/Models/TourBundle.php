@@ -51,7 +51,8 @@ class TourBundle extends Model
 
     public function calculateOutcome(int $slots): float
     {
-        $unitCost = $this->cost_per_slot ?: ($this->price * 0.6);
+        $minCost = $this->price * 0.5;
+        $unitCost = $this->cost_per_slot ? max((float) $this->cost_per_slot, $minCost) : ($this->price * 0.6);
         return round($unitCost * $slots, 2);
     }
 

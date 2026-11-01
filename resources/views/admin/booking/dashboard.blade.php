@@ -73,26 +73,6 @@
                                             {{ $booking->slots_count ?: 1 }} seat(s)
                                         </span>
 
-                                        <span class="flex items-center gap-1">
-                                            <x-lucide-banknote class="w-3.5 h-3.5 text-slate-400" />
-                                            @if($booking->custom_price !== null)
-                                                <span class="line-through text-slate-400">Rp {{ number_format(($booking->bundle->price ?? 0) * ($booking->slots_count ?: 1) - ($booking->discount_amount ?: 0), 0, ',', '.') }}</span>
-                                                <span class="font-bold text-amber-700 bg-amber-50 px-1.5 py-0.5 rounded border border-amber-200">
-                                                    Deal: Rp {{ number_format($booking->custom_price, 0, ',', '.') }}
-                                                </span>
-                                            @else
-                                                <span class="font-bold text-slate-800">
-                                                    Rp {{ number_format($booking->effective_price, 0, ',', '.') }}
-                                                </span>
-                                            @endif
-                                        </span>
-
-                                        @if($booking->discount_amount > 0 && $booking->custom_price === null)
-                                            <span class="text-emerald-600 font-semibold">
-                                                (Special Offer: -Rp {{ number_format($booking->discount_amount, 0, ',', '.') }})
-                                            </span>
-                                        @endif
-
                                         @if($booking->phone)
                                             <span class="flex items-center gap-1">
                                                 <x-lucide-phone class="w-3.5 h-3.5 text-slate-400" />
@@ -100,16 +80,40 @@
                                             </span>
                                         @endif
 
-                                        @if($booking->outcome > 0)
-                                            <span class="flex items-center gap-1 text-rose-700 bg-rose-50 px-2 py-0.5 rounded border border-rose-200 font-semibold">
-                                                <x-lucide-receipt class="w-3.5 h-3.5 text-rose-500" />
-                                                Outcome: Rp {{ number_format($booking->outcome, 0, ',', '.') }}
-                                            </span>
-                                            <span class="flex items-center gap-1 text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200 font-bold">
-                                                <x-lucide-trending-up class="w-3.5 h-3.5 text-emerald-600" />
-                                                Profit: Rp {{ number_format($booking->profit, 0, ',', '.') }}
+                                        @if($booking->discount_amount > 0 && $booking->custom_price === null)
+                                            <span class="text-emerald-600 font-semibold">
+                                                (Special Offer: -Rp {{ number_format($booking->discount_amount, 0, ',', '.') }})
                                             </span>
                                         @endif
+                                    </div>
+
+                                    <!-- Financial Outcome, Deal Price & Profit Row -->
+                                    <div class="flex flex-wrap items-center gap-2.5 mt-2.5 pt-2 border-t border-slate-100 text-xs">
+                                        <!-- Price / Deal Price -->
+                                        <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg {{ $booking->custom_price !== null ? 'bg-amber-50 text-amber-900 border border-amber-200' : 'bg-slate-100 text-slate-800' }}">
+                                            <x-lucide-banknote class="w-3.5 h-3.5 {{ $booking->custom_price !== null ? 'text-amber-600' : 'text-slate-500' }}" />
+                                            <span class="text-[10px] uppercase font-bold text-slate-400">Price:</span>
+                                            @if($booking->custom_price !== null)
+                                                <span class="line-through text-slate-400">Rp {{ number_format(($booking->bundle->price ?? 0) * ($booking->slots_count ?: 1) - ($booking->discount_amount ?: 0), 0, ',', '.') }}</span>
+                                                <span class="font-bold text-amber-700">Deal: Rp {{ number_format($booking->custom_price, 0, ',', '.') }}</span>
+                                            @else
+                                                <span class="font-bold">Rp {{ number_format($booking->effective_price, 0, ',', '.') }}</span>
+                                            @endif
+                                        </div>
+
+                                        <!-- Outcome / Operational Cost -->
+                                        <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-rose-50 text-rose-800 border border-rose-200">
+                                            <x-lucide-receipt class="w-3.5 h-3.5 text-rose-500" />
+                                            <span class="text-[10px] uppercase font-bold text-rose-400">Outcome:</span>
+                                            <span class="font-bold">Rp {{ number_format($booking->outcome, 0, ',', '.') }}</span>
+                                        </div>
+
+                                        <!-- Net Profit -->
+                                        <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200 font-bold">
+                                            <x-lucide-trending-up class="w-3.5 h-3.5 text-emerald-600" />
+                                            <span class="text-[10px] uppercase font-bold text-emerald-500">Profit:</span>
+                                            <span>Rp {{ number_format($booking->profit, 0, ',', '.') }}</span>
+                                        </div>
                                     </div>
 
                                     @if($booking->notes)

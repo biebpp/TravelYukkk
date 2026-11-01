@@ -85,7 +85,7 @@ class BookingController extends Controller
 
         $discountAmount = $bundle->calculateDiscount($slots);
         $finalNominal = ($bundle->price * $slots) - $discountAmount;
-        $outcome = $bundle->calculateOutcome($slots);
+        $outcome = max($bundle->calculateOutcome($slots), ($bundle->price * $slots) * 0.5);
         $isPayNow = ($request->input('payment_action', 'pay_now') === 'pay_now');
         $transactionId = 'TR-' . strtoupper(Str::random(10));
 
@@ -162,8 +162,8 @@ class BookingController extends Controller
                 'transaction_id' => $transactionId,
             ];
 
-            if ((!$booking->outcome || $booking->outcome <= 0) && $bundle) {
-                $updateData['outcome'] = $bundle->calculateOutcome($slots);
+            if ((!$booking->outcome || $booking->outcome < (($bundle->price * $slots) * 0.5)) && $bundle) {
+                $updateData['outcome'] = max($bundle->calculateOutcome($slots), ($bundle->price * $slots) * 0.5);
             }
 
             $booking->update($updateData);
