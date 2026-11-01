@@ -23,9 +23,17 @@
                         </div>
                         
                         <div class="w-full">
-                            <p class="font-semibold text-lg text-gray-900">{{ $bundle->name }}</p>
+                            <div class="flex items-center gap-2">
+                                <p class="font-semibold text-lg text-gray-900">{{ $bundle->name }}</p>
+                                @if($bundle->discount_min_slots && $bundle->discount_rate)
+                                    <span class="inline-flex items-center gap-1 bg-amber-100 text-amber-800 text-xs font-semibold px-2.5 py-0.5 rounded-full">
+                                        <x-lucide-percent class="w-3 h-3 text-amber-600" />
+                                        <span>{{ $bundle->discount_rate }}% OFF for {{ $bundle->discount_min_slots }}+ slots</span>
+                                    </span>
+                                @endif
+                            </div>
                             <div class="flex flex-col md:flex-row md:items-center md:gap-4 text-sm text-gray-600 mt-1">
-                                <span><strong>Price:</strong> Rp. {{ number_format($bundle->price, 2) }}</span>
+                                <span><strong>Price:</strong> Rp. {{ number_format($bundle->price, 0, ',', '.') }}</span>
                                 <span><strong>Slots:</strong> {{ $bundle->slot ?? 'N/A' }}</span>
                                 <span><strong>Destinations:</strong> {{ $bundle->destinations->count() }}</span>
                             </div>
@@ -76,6 +84,8 @@
                     description: '', 
                     price: '', 
                     slot: '', 
+                    discount_min_slots: '',
+                    discount_rate: '',
                     transportation_id: '', 
                     destination_ids: [] 
                 },
@@ -91,6 +101,8 @@
                         description: '', 
                         price: '', 
                         slot: '', 
+                        discount_min_slots: '',
+                        discount_rate: '',
                         transportation_id: '', 
                         destination_ids: [] 
                     };

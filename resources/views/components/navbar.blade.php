@@ -3,10 +3,10 @@
         <img src="{{ asset('images/WLogo_nocut.svg') }}" alt="Logo" class="h-12 w-auto">
     </a>
     <div class="w-full flex gap-8 justify-center">
-        <a href="/" class="cursor-pointer">Home</a>
-        <a href="/packages" class="cursor-pointer">Packages</a>
-        <a class="cursor-pointer">Tours</a>
-        <a class="cursor-pointer">Contact</a>
+        <a href="/" class="cursor-pointer hover:text-ocean-2 transition">Home</a>
+        <a href="{{ route('packages') }}" class="cursor-pointer hover:text-ocean-2 transition">Packages</a>
+        <a href="/#destinations" class="cursor-pointer hover:text-ocean-2 transition">Tours</a>
+        <a href="#" class="cursor-pointer hover:text-ocean-2 transition">Contact</a>
     </div>
     <div class="flex justify-end">
         @auth

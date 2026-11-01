@@ -36,13 +36,37 @@ class BookingController extends Controller
     public function updateStatus(Request $request, Booking $booking)
     {
         $request->validate([
-            'status' => 'required|in:accepted,declined',
+            'status' => 'required|in:accepted,declined,payment,pending',
+            'custom_price' => 'nullable|numeric|min:0',
+            'outcome' => 'nullable|numeric|min:0',
         ]);
 
-        $booking->update([
+        $updateData = [
             'status' => $request->status,
-        ]);
+        ];
 
-        return back()->with('message', "Booking status updated to {$request->status}.");
+        if ($request->filled('custom_price')) {
+            $customPrice = (float) $request->custom_price;
+            $updateData['custom_price'] = $customPrice;
+            if ($booking->transaction) {
+                $booking->transaction->update(['nominal' => $customPrice]);
+            }
+        }
+
+        if ($request->filled('outcome')) {
+            $updateData['outcome'] = (float) $request->outcome;
+        }
+
+        $booking->update($updateData);
+
+        $msg = "Booking status updated to {$request->status}.";
+        if ($request->filled('custom_price')) {
+            $msg .= " Deal price: Rp " . number_format((float) $request->custom_price, 0, ',', '.') . ".";
+        }
+        if ($request->filled('outcome')) {
+            $msg .= " Operational cost / outcome: Rp " . number_format((float) $request->outcome, 0, ',', '.') . ".";
+        }
+
+        return back()->with('message', $msg);
     }
 }

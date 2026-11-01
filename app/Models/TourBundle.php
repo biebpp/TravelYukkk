@@ -18,7 +18,10 @@ class TourBundle extends Model
         'name',
         'description',
         'price',
+        'cost_per_slot',
         'slot',
+        'discount_min_slots',
+        'discount_rate',
         'rating',
     ];
 
@@ -31,5 +34,29 @@ class TourBundle extends Model
     public function admin(): BelongsTo
     {
         return $this->belongsTo(User::class, 'admin_id');
+    }
+
+    public function hasSpecialOffer(): bool
+    {
+        return !empty($this->discount_min_slots) && !empty($this->discount_rate) && $this->discount_rate > 0;
+    }
+
+    public function calculateDiscount(int $slots): float
+    {
+        if ($this->hasSpecialOffer() && $slots >= $this->discount_min_slots) {
+            return ($this->price * $slots) * ($this->discount_rate / 100);
+        }
+        return 0.0;
+    }
+
+    public function calculateOutcome(int $slots): float
+    {
+        $unitCost = $this->cost_per_slot ?: ($this->price * 0.6);
+        return round($unitCost * $slots, 2);
+    }
+
+    public function calculateTotal(int $slots): float
+    {
+        return ($this->price * $slots) - $this->calculateDiscount($slots);
     }
 }

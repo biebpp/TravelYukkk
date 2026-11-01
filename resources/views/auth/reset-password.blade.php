@@ -1,5 +1,10 @@
 <x-guest-layout>
-    <form method="POST" action="{{ route('password.store') }}">
+    <div class="mb-6">
+        <h1 class="text-2xl font-black text-slate-900 tracking-tight">Reset Password</h1>
+        <p class="text-xs sm:text-sm text-slate-500 mt-1">Please enter your new password to regain access.</p>
+    </div>
+
+    <form method="POST" action="{{ route('password.store') }}" class="space-y-4">
         @csrf
 
         <!-- Password Reset Token -->
@@ -7,33 +12,48 @@
 
         <!-- Email Address -->
         <div>
-            <x-input-label for="email" :value="__('Email')" />
-            <x-text-input id="email" class="block mt-1 w-full" type="email" name="email" :value="old('email', $request->email)" required autofocus autocomplete="username" />
-            <x-input-error :messages="$errors->get('email')" class="mt-2" />
+            <x-input-label for="email" :value="__('Email Address')" class="text-xs font-bold text-slate-700 uppercase tracking-wider mb-1" />
+            <div class="relative">
+                <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+                    <x-lucide-mail class="w-4 h-4" />
+                </div>
+                <x-text-input id="email" class="block w-full pl-10" type="email" name="email" :value="old('email', $request->email)"
+                    placeholder="name@example.com" required autofocus autocomplete="username" />
+            </div>
+            <x-input-error :messages="$errors->get('email')" class="mt-1.5" />
         </div>
 
         <!-- Password -->
-        <div class="mt-4">
-            <x-input-label for="password" :value="__('Password')" />
-            <x-text-input id="password" class="block mt-1 w-full" type="password" name="password" required autocomplete="new-password" />
-            <x-input-error :messages="$errors->get('password')" class="mt-2" />
+        <div>
+            <x-input-label for="password" :value="__('New Password')" class="text-xs font-bold text-slate-700 uppercase tracking-wider mb-1" />
+            <div class="relative">
+                <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+                    <x-lucide-lock class="w-4 h-4" />
+                </div>
+                <x-text-input id="password" class="block w-full pl-10" type="password" name="password"
+                    placeholder="••••••••" required autocomplete="new-password" />
+            </div>
+            <x-input-error :messages="$errors->get('password')" class="mt-1.5" />
         </div>
 
         <!-- Confirm Password -->
-        <div class="mt-4">
-            <x-input-label for="password_confirmation" :value="__('Confirm Password')" />
-
-            <x-text-input id="password_confirmation" class="block mt-1 w-full"
-                                type="password"
-                                name="password_confirmation" required autocomplete="new-password" />
-
-            <x-input-error :messages="$errors->get('password_confirmation')" class="mt-2" />
+        <div>
+            <x-input-label for="password_confirmation" :value="__('Confirm New Password')" class="text-xs font-bold text-slate-700 uppercase tracking-wider mb-1" />
+            <div class="relative">
+                <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+                    <x-lucide-shield-check class="w-4 h-4" />
+                </div>
+                <x-text-input id="password_confirmation" class="block w-full pl-10" type="password"
+                    name="password_confirmation" placeholder="••••••••" required autocomplete="new-password" />
+            </div>
+            <x-input-error :messages="$errors->get('password_confirmation')" class="mt-1.5" />
         </div>
 
-        <div class="flex items-center justify-end mt-4">
-            <x-primary-button>
-                {{ __('Reset Password') }}
-            </x-primary-button>
+        <div class="pt-2">
+            <x-button variant="primary" class="w-full">
+                <x-lucide-check class="w-4 h-4" />
+                <span>{{ __('Reset Password') }}</span>
+            </x-button>
         </div>
     </form>
 </x-guest-layout>

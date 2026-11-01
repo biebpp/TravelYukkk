@@ -44,6 +44,8 @@ class TourBundleController extends Controller
             'description' => 'required|string',
             'price' => 'required|numeric|min:0',
             'slot' => 'nullable|integer|min:1',
+            'discount_min_slots' => 'nullable|integer|min:2',
+            'discount_rate' => 'nullable|numeric|min:0|max:100',
             'transportation_id' => 'nullable|exists:transportations,id',
             'destination_ids' => 'required|array|min:1',
             'destination_ids.*' => 'exists:destinations,id',
@@ -57,6 +59,8 @@ class TourBundleController extends Controller
                 'description' => $validated['description'],
                 'price' => $validated['price'],
                 'slot' => $validated['slot'] ?? null,
+                'discount_min_slots' => $validated['discount_min_slots'] ?? null,
+                'discount_rate' => $validated['discount_rate'] ?? null,
             ]);
 
             $bundle->destinations()->attach(array_unique($validated['destination_ids']));
@@ -80,6 +84,8 @@ class TourBundleController extends Controller
             'description' => 'required|string',
             'price' => 'required|numeric|min:0',
             'slot' => 'nullable|integer|min:1',
+            'discount_min_slots' => 'nullable|integer|min:2',
+            'discount_rate' => 'nullable|numeric|min:0|max:100',
             'transportation_id' => 'nullable|exists:transportations,id',
             'destination_ids' => 'required|array|min:1',
             'destination_ids.*' => 'exists:destinations,id',
@@ -92,6 +98,8 @@ class TourBundleController extends Controller
                 'description' => $validated['description'],
                 'price' => $validated['price'],
                 'slot' => $validated['slot'] ?? null,
+                'discount_min_slots' => $validated['discount_min_slots'] ?? null,
+                'discount_rate' => $validated['discount_rate'] ?? null,
             ]);
 
             $bundle->destinations()->sync(array_unique($validated['destination_ids']));

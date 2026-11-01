@@ -2,64 +2,123 @@
     <x-slot name="header">
         <div class="flex flex-col md:flex-row w-full justify-between items-start md:items-center gap-4">
             <h2 class="font-semibold text-xl text-gray-800 leading-tight whitespace-nowrap">
-                {{ __('Transaction Dashboard') }}
+                {{ __('Transaction & Financial Report') }}
             </h2>
             <div class="flex items-center gap-2 sm:gap-3 w-full md:w-auto justify-end">
                 <x-search-bar :action="route('admin.transactions')" placeholder="Search transactions..." />
-                <x-edit-button>
-                    {{ __('Export to Excel') }}
-                </x-edit-button>
             </div>
         </div>
     </x-slot>
 
-    <x-table-container>
-        <div class="flex flex-col md:flex-row m-0 mb-8">
-            <x-row-card class="w-full flex flex-col">
-                <span class="w-full items-center text-xl font-semibold">Income</span>
-                <span>Rp. {{ number_format($total, 2) }}</span>
-            </x-row-card>
-            <x-row-card class="w-full flex flex-col">
-                <span class="w-full items-center text-xl font-semibold">Outcome</span>
-                <span>Rp. {{ number_format($outcome, 2) }}</span>
-            </x-row-card>
-            <x-row-card class="w-full flex flex-col">
-                <span class="w-full items-center text-xl font-semibold">Profit</span>
-                <span>Rp. {{ number_format($profit, 2) }}</span>
-            </x-row-card>
+    <div class="space-y-6">
+        <!-- Top Financial Metric Cards -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+            <!-- Income Card -->
+            <div class="bg-white rounded-2xl p-6 border border-slate-200/80 shadow-sm flex items-center justify-between">
+                <div>
+                    <span class="text-xs font-bold text-slate-400 uppercase tracking-wider block">Total Income (Revenue)</span>
+                    <p class="text-2xl font-black text-emerald-600 mt-1">
+                        Rp {{ number_format($total, 0, ',', '.') }}
+                    </p>
+                    <p class="text-[11px] text-slate-400 mt-1">Gross earnings from all transactions</p>
+                </div>
+                <div class="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
+                    <x-lucide-arrow-down-left class="w-6 h-6" />
+                </div>
+            </div>
+
+            <!-- Outcome Card -->
+            <div class="bg-white rounded-2xl p-6 border border-slate-200/80 shadow-sm flex items-center justify-between">
+                <div>
+                    <span class="text-xs font-bold text-slate-400 uppercase tracking-wider block">Total Outcome (Operational Cost)</span>
+                    <p class="text-2xl font-black text-rose-600 mt-1">
+                        Rp {{ number_format($outcome, 0, ',', '.') }}
+                    </p>
+                    <p class="text-[11px] text-slate-400 mt-1">Direct booking expenses & vendor costs</p>
+                </div>
+                <div class="w-12 h-12 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center shrink-0">
+                    <x-lucide-arrow-up-right class="w-6 h-6" />
+                </div>
+            </div>
+
+            <!-- Net Profit Card -->
+            <div class="bg-white rounded-2xl p-6 border border-slate-200/80 shadow-sm flex items-center justify-between">
+                <div>
+                    <span class="text-xs font-bold text-slate-400 uppercase tracking-wider block">Net Profit</span>
+                    <p class="text-2xl font-black {{ $profit >= 0 ? 'text-ocean-5' : 'text-rose-600' }} mt-1">
+                        Rp {{ number_format($profit, 0, ',', '.') }}
+                    </p>
+                    <p class="text-[11px] text-slate-400 mt-1">
+                        Margin: <strong class="text-slate-700">{{ $total > 0 ? round(($profit / $total) * 100, 1) : 0 }}%</strong> of revenue
+                    </p>
+                </div>
+                <div class="w-12 h-12 rounded-2xl bg-ocean-0 text-ocean-4 flex items-center justify-center shrink-0">
+                    <x-lucide-wallet class="w-6 h-6" />
+                </div>
+            </div>
         </div>
 
-        <div class="mx-8 mb-4">
-            <span class="text-2xl font-semibold">Transaction Log</span>
-        </div>
-        @forelse ($transactions as $transaction)
-            <x-row-card>
-                <div class="w-full flex flex-row items-center gap-4">
-                    <div class="bg-indigo-100 p-2 rounded-full shadow-md">
-                        <x-lucide-file-text class="h-8 w-auto" />
-                    </div>
+        <!-- Transaction Log Table -->
+        <x-table-container>
+            <div class="flex items-center justify-between mb-4">
+                <div class="flex items-center gap-2">
+                    <x-lucide-receipt class="w-5 h-5 text-slate-600" />
+                    <h3 class="text-lg font-bold text-slate-900">Transaction & Outcome Ledger</h3>
+                </div>
+                <span class="text-xs text-slate-400">{{ $transactions->count() }} records logged</span>
+            </div>
 
-                    <div class="w-full">
-                        <p class="font-semibold text-lg text-gray-900">{{ $transaction->id }}</p>
-                        <div class="flex flex-col md:flex-row text-md text-gray-600 mt-1">
-                            <div class="w-full flex flex-col">
-                                <span><strong>Booking:</strong> {{ $transaction->bundle_name }}</span>
-                                <span><strong>Client:</strong> {{ $transaction->user->name }}</span>
-                                <span><strong>Payment Method:</strong> {{ $transaction->payment }}</span>
+            @forelse ($transactions as $transaction)
+                <x-row-card>
+                    <div class="w-full flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                        <div class="flex items-start gap-3.5">
+                            <div class="w-10 h-10 rounded-xl bg-ocean-0 text-ocean-4 flex items-center justify-center shrink-0 mt-0.5">
+                                <x-lucide-file-text class="w-5 h-5" />
                             </div>
-                            <div class="w-full flex flex-col">
-                                <span><strong>Price:</strong> Rp. {{ number_format($transaction->nominal, 2) }}</span>
-                                <span><strong>Status:</strong> {{ $transaction->status }}</span>
-                                <span><strong>Date:</strong> {{ $transaction->updated_at }}</span>
+
+                            <div>
+                                <div class="flex items-center gap-2 flex-wrap">
+                                    <p class="font-mono font-bold text-sm sm:text-base text-slate-900">{{ $transaction->id }}</p>
+                                    <span class="px-2 py-0.5 rounded-full text-xs font-semibold {{ $transaction->status == 'success' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800' }}">
+                                        {{ ucfirst($transaction->status) }}
+                                    </span>
+                                </div>
+
+                                <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-600 mt-1">
+                                    <span><strong>Client:</strong> {{ $transaction->user->name ?? 'Guest' }}</span>
+                                    <span><strong>Package:</strong> {{ $transaction->bundle_name }}</span>
+                                    <span><strong>Payment:</strong> {{ $transaction->payment }}</span>
+                                    <span><strong>Date:</strong> {{ $transaction->created_at ? $transaction->created_at->format('d M Y H:i') : '-' }}</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Financial Ledger for this Transaction -->
+                        <div class="flex items-center gap-3 sm:gap-4 shrink-0 text-xs sm:text-sm self-end lg:self-center border-t lg:border-t-0 pt-2 lg:pt-0 w-full lg:w-auto justify-between lg:justify-end">
+                            <div class="text-right">
+                                <span class="text-[10px] uppercase font-bold text-slate-400 block">Income</span>
+                                <span class="font-bold text-emerald-600">Rp {{ number_format($transaction->nominal, 0, ',', '.') }}</span>
+                            </div>
+
+                            <div class="text-right border-l pl-3 border-slate-200">
+                                <span class="text-[10px] uppercase font-bold text-slate-400 block">Outcome</span>
+                                <span class="font-bold text-rose-600">Rp {{ number_format($transaction->outcome, 0, ',', '.') }}</span>
+                            </div>
+
+                            <div class="text-right border-l pl-3 border-slate-200">
+                                <span class="text-[10px] uppercase font-bold text-slate-400 block">Profit</span>
+                                <span class="font-black {{ $transaction->profit >= 0 ? 'text-ocean-5' : 'text-rose-600' }}">
+                                    Rp {{ number_format($transaction->profit, 0, ',', '.') }}
+                                </span>
                             </div>
                         </div>
                     </div>
-                </div>
-            </x-row-card>
-        @empty
-            <p class="text-gray-500 py-4 text-center">
-                {{ request('search') ? 'No transactions found matching "' . request('search') . '".' : 'There are no transaction.' }}
-            </p>
-        @endforelse
-    </x-table-container>
+                </x-row-card>
+            @empty
+                <p class="text-gray-500 py-6 text-center text-sm">
+                    {{ request('search') ? 'No transactions found matching "' . request('search') . '".' : 'No transactions recorded yet.' }}
+                </p>
+            @endforelse
+        </x-table-container>
+    </div>
 </x-app-layout>

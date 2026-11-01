@@ -32,38 +32,131 @@
             @forelse ($bookings as $booking)
                 @if (!($booking->status == "payment"))
                     <x-row-card>
-                        <div class="w-full flex flex-row items-center gap-4">
-                            <div class="flex w-full gap-4">
-                                <div class="flex flex-col">
-                                    <p class="text-lg font-semibold text-black">{{ $booking->name }}</p>
-                                    @if ($booking->bundle)
-                                        <p class="font-semibold text-gray-600"> Paket yang di pilih : {{ $booking->bundle->name }}</p>
+                        <div class="w-full flex flex-col md:flex-row md:items-center justify-between gap-4">
+                            <div class="flex items-start gap-4">
+                                <div class="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 {{ $booking->status == 'accepted' ? 'bg-emerald-100 text-emerald-600' : ($booking->status == 'declined' ? 'bg-rose-100 text-rose-600' : 'bg-amber-100 text-amber-600') }}">
+                                    @if($booking->status == 'accepted')
+                                        <x-lucide-check-circle class="w-5 h-5" />
+                                    @elseif($booking->status == 'declined')
+                                        <x-lucide-x-circle class="w-5 h-5" />
+                                    @else
+                                        <x-lucide-clock class="w-5 h-5" />
                                     @endif
-                                    <div class="flex flex-row"> 
-                                        <p class="font-semibold text-gray-600">Status : {{ $booking->status }}</p>
+                                </div>
+                                <div>
+                                    <div class="flex items-center gap-2 flex-wrap">
+                                        <p class="text-base font-bold text-slate-900">{{ $booking->name }}</p>
+                                        @if($booking->user && $booking->user->email)
+                                            <span class="text-xs text-slate-400">({{ $booking->user->email }})</span>
+                                        @endif
+                                        <span class="px-2 py-0.5 rounded-full text-xs font-semibold {{ $booking->status == 'accepted' ? 'bg-emerald-100 text-emerald-800' : ($booking->status == 'declined' ? 'bg-rose-100 text-rose-800' : 'bg-amber-100 text-amber-800') }}">
+                                            {{ ucfirst($booking->status) }}
+                                        </span>
                                     </div>
+
+                                    @if ($booking->bundle)
+                                        <p class="text-sm font-semibold text-ocean-4 mt-0.5">
+                                            {{ $booking->bundle->name }}
+                                        </p>
+                                    @endif
+
+                                    <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-600 mt-1.5">
+                                        @if($booking->date)
+                                            <span class="flex items-center gap-1">
+                                                <x-lucide-calendar class="w-3.5 h-3.5 text-slate-400" />
+                                                {{ $booking->date->format('d M Y') }}
+                                            </span>
+                                        @endif
+
+                                        <span class="flex items-center gap-1">
+                                            <x-lucide-users class="w-3.5 h-3.5 text-slate-400" />
+                                            {{ $booking->slots_count ?: 1 }} seat(s)
+                                        </span>
+
+                                        <span class="flex items-center gap-1">
+                                            <x-lucide-banknote class="w-3.5 h-3.5 text-slate-400" />
+                                            @if($booking->custom_price !== null)
+                                                <span class="line-through text-slate-400">Rp {{ number_format(($booking->bundle->price ?? 0) * ($booking->slots_count ?: 1) - ($booking->discount_amount ?: 0), 0, ',', '.') }}</span>
+                                                <span class="font-bold text-amber-700 bg-amber-50 px-1.5 py-0.5 rounded border border-amber-200">
+                                                    Deal: Rp {{ number_format($booking->custom_price, 0, ',', '.') }}
+                                                </span>
+                                            @else
+                                                <span class="font-bold text-slate-800">
+                                                    Rp {{ number_format($booking->effective_price, 0, ',', '.') }}
+                                                </span>
+                                            @endif
+                                        </span>
+
+                                        @if($booking->discount_amount > 0 && $booking->custom_price === null)
+                                            <span class="text-emerald-600 font-semibold">
+                                                (Special Offer: -Rp {{ number_format($booking->discount_amount, 0, ',', '.') }})
+                                            </span>
+                                        @endif
+
+                                        @if($booking->phone)
+                                            <span class="flex items-center gap-1">
+                                                <x-lucide-phone class="w-3.5 h-3.5 text-slate-400" />
+                                                {{ $booking->phone }}
+                                            </span>
+                                        @endif
+
+                                        @if($booking->outcome > 0)
+                                            <span class="flex items-center gap-1 text-rose-700 bg-rose-50 px-2 py-0.5 rounded border border-rose-200 font-semibold">
+                                                <x-lucide-receipt class="w-3.5 h-3.5 text-rose-500" />
+                                                Outcome: Rp {{ number_format($booking->outcome, 0, ',', '.') }}
+                                            </span>
+                                            <span class="flex items-center gap-1 text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200 font-bold">
+                                                <x-lucide-trending-up class="w-3.5 h-3.5 text-emerald-600" />
+                                                Profit: Rp {{ number_format($booking->profit, 0, ',', '.') }}
+                                            </span>
+                                        @endif
+                                    </div>
+
+                                    @if($booking->notes)
+                                        <p class="text-xs text-slate-500 italic mt-1.5 bg-slate-50 p-1.5 rounded border border-slate-100">
+                                            "{{ $booking->notes }}"
+                                        </p>
+                                    @endif
                                 </div>
                             </div>
-                            <div>
+
+                            <div class="flex items-center gap-2 shrink-0">
                                 @if ($booking->status == "pending")
-                                <div class="flex gap-2 md:flex-row flex-col">
-                                    <x-edit-button type="button" x-on:click="openAcceptModal({{ Js::from([
+                                    <x-button variant="success" type="button" x-on:click="openAcceptModal({{ Js::from([
                                         'id' => $booking->id,
                                         'name' => $booking->name,
-                                        'date' => $booking->date,
-                                        'bundle' => $booking->bundle ? ['name' => $booking->bundle->name] : null
+                                        'date' => $booking->date ? $booking->date->format('Y-m-d') : null,
+                                        'slots_count' => $booking->slots_count ?: 1,
+                                        'discount_amount' => $booking->discount_amount ?: 0,
+                                        'custom_price' => $booking->custom_price,
+                                        'outcome' => $booking->outcome ?: ($booking->bundle ? $booking->bundle->calculateOutcome($booking->slots_count ?: 1) : 0),
+                                        'nominal' => $booking->effective_price,
+                                        'bundle' => $booking->bundle ? ['name' => $booking->bundle->name, 'price' => $booking->bundle->price] : null
                                     ]) }})">
                                         {{ __('Accept') }}
-                                    </x-edit-button>
+                                    </x-button>
                                     <x-delete-button type="button" x-on:click="openDeclineModal({{ Js::from([
                                         'id' => $booking->id,
                                         'name' => $booking->name,
-                                        'date' => $booking->date,
+                                        'date' => $booking->date ? $booking->date->format('Y-m-d') : null,
                                         'bundle' => $booking->bundle ? ['name' => $booking->bundle->name] : null
                                     ]) }})">
                                         {{ __('Decline') }}
                                     </x-delete-button>
-                                </div>
+                                @elseif($booking->status == "accepted")
+                                    <x-edit-button type="button" x-on:click="openAcceptModal({{ Js::from([
+                                        'id' => $booking->id,
+                                        'name' => $booking->name,
+                                        'date' => $booking->date ? $booking->date->format('Y-m-d') : null,
+                                        'slots_count' => $booking->slots_count ?: 1,
+                                        'discount_amount' => $booking->discount_amount ?: 0,
+                                        'custom_price' => $booking->custom_price,
+                                        'outcome' => $booking->outcome ?: ($booking->bundle ? $booking->bundle->calculateOutcome($booking->slots_count ?: 1) : 0),
+                                        'nominal' => $booking->effective_price,
+                                        'bundle' => $booking->bundle ? ['name' => $booking->bundle->name, 'price' => $booking->bundle->price] : null
+                                    ]) }})">
+                                        {{ __('Adjust Deal / Outcome') }}
+                                    </x-edit-button>
                                 @endif
                             </div>
                         </div>

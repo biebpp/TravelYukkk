@@ -12,7 +12,8 @@ use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
-    return view('welcome');
+    $bundles = \App\Models\TourBundle::with('destinations')->take(6)->get();
+    return view('welcome', compact('bundles'));
 })->name('index');
 Route::get('/packages', [ClientBookingController::class, 'packagesIndex'])->name('packages');
 Route::get('/packages/{bundle}', [PaymentController::class, 'index'])->middleware(['auth'])->name('payment');

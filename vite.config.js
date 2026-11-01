@@ -3,16 +3,20 @@ import laravel from 'laravel-vite-plugin';
 
 export default defineConfig({
     server: {
-        host: '::',
-        hmr: {
-            host: 'localhost',
-        },
+        host: 'localhost',
         cors: true,
     },
     plugins: [
         laravel({
             input: ['resources/css/app.css', 'resources/js/app.js'],
-            refresh: true,
+            refresh: [
+                'resources/views/**',
+                'resources/css/**',
+                'resources/js/**',
+                'routes/**',
+                'app/Http/Controllers/**',
+                'app/View/Components/**',
+            ],
         }),
     ],
 });

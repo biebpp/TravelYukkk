@@ -9,6 +9,7 @@ use App\Models\Transaction;
 use Auth;
 use DB;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 
 class BookingController extends Controller
 {
@@ -62,52 +63,113 @@ class BookingController extends Controller
 
     public function store(Request $request)
     {
-        $request->validate([
+        $bundle = TourBundle::with('destinations')->findOrFail($request->bundle_id);
+        $maxSlots = $bundle->slot !== null ? max(1, (int) $bundle->slot) : 99;
+
+        $validated = $request->validate([
             'bundle_id' => ['required', 'integer', 'exists:tour_bundles,id'],
-            'status' => ['nullable', 'string', 'in:payment,pending,accepted,declined'],
+            'name' => ['required', 'string', 'max:255'],
+            'phone' => ['nullable', 'string', 'max:30'],
+            'date' => ['required', 'date'],
+            'slots_count' => ['required', 'integer', 'min:1', 'max:' . $maxSlots],
+            'notes' => ['nullable', 'string', 'max:1000'],
+            'payment_method' => ['required', 'string', 'max:50'],
+            'payment_action' => ['nullable', 'string', 'in:pay_now,pay_later'],
         ]);
 
-        $booking = Booking::create([
-            'name' => Auth::user()->name,
-            'bundle_id' => $request->bundle_id,
-            'status' => 'payment',
-            'user_id' => Auth::id(),
-        ]);
+        $slots = (int) $validated['slots_count'];
 
-        return redirect()->route('payment.packages', ['booking' => $booking->id])->with('message', 'Booking created successfully!');
-    }
-
-    public function updateStatus(Request $request, Booking $booking, TourBundle $bundle)
-    {
-        $request->validate([
-            'status' => 'required|in:payment,pending',
-            'bundle_id' => 'required|exists:tour_bundles,id',
-            'transaction_id' => 'required',
-            'payment_method' => 'required',
-            'price' => 'required',
-        ]);
-
-        Transaction::create([
-            'id' => $request->transaction_id,
-            'user_id' => Auth::id(),
-            'payment' => $request->payment_method,
-            'nominal' => $request->price,
-            'transaction_date' => date('Ymd'),
-            'status' => 'success',
-        ]);
-
-        $bundle = TourBundle::findOrFail($request->bundle_id);
-        if ($booking->status !== 'pending' && $request->status === 'pending') {
-            $bundle->decrement('slot');
+        if ($bundle->slot !== null && $bundle->slot < $slots) {
+            return back()->withErrors(['slots_count' => "Not enough slots available. Only {$bundle->slot} slot(s) left."])->withInput();
         }
 
-        $booking->update([
-            'status' => $request->status,
-            'transaction_id' => $request->transaction_id,
+        $discountAmount = $bundle->calculateDiscount($slots);
+        $finalNominal = ($bundle->price * $slots) - $discountAmount;
+        $outcome = $bundle->calculateOutcome($slots);
+        $isPayNow = ($request->input('payment_action', 'pay_now') === 'pay_now');
+        $transactionId = 'TR-' . strtoupper(Str::random(10));
+
+        DB::transaction(function () use ($validated, $bundle, $slots, $discountAmount, $finalNominal, $outcome, $isPayNow, $transactionId) {
+            if ($isPayNow) {
+                Transaction::create([
+                    'id' => $transactionId,
+                    'user_id' => Auth::id(),
+                    'payment' => $validated['payment_method'],
+                    'nominal' => $finalNominal,
+                    'transaction_date' => now(),
+                    'status' => 'success',
+                ]);
+
+                if ($bundle->slot !== null) {
+                    $bundle->decrement('slot', $slots);
+                }
+            }
+
+            Booking::create([
+                'user_id' => Auth::id(),
+                'bundle_id' => $bundle->id,
+                'name' => $validated['name'],
+                'phone' => $validated['phone'] ?? null,
+                'date' => $validated['date'],
+                'slots_count' => $slots,
+                'discount_amount' => $discountAmount,
+                'outcome' => $outcome,
+                'notes' => $validated['notes'] ?? null,
+                'status' => $isPayNow ? 'pending' : 'payment',
+                'transaction_id' => $isPayNow ? $transactionId : null,
+            ]);
+        });
+
+        $message = $isPayNow
+            ? 'Booking and payment submitted successfully! Your reservation is awaiting admin confirmation.'
+            : 'Booking reserved! Please complete your payment from your booking dashboard.';
+
+        return redirect()->route('client.booking')->with('message', $message);
+    }
+
+    public function updateStatus(Request $request, Booking $booking)
+    {
+        $request->validate([
+            'payment_method' => 'required|string',
         ]);
 
+        $bundle = $booking->bundle;
+        $slots = $booking->slots_count ?: 1;
 
-        return redirect()->route('client.booking')->with('message', "Booking status updated to {$request->status}.");
+        if ($bundle && $bundle->slot !== null && $bundle->slot < $slots) {
+            return back()->with('error', 'Sorry, slots are no longer available for this package.');
+        }
+
+        $price = $booking->effective_price;
+        $transactionId = 'TR-' . strtoupper(Str::random(10));
+
+        DB::transaction(function () use ($booking, $bundle, $slots, $price, $transactionId, $request) {
+            Transaction::create([
+                'id' => $transactionId,
+                'user_id' => Auth::id(),
+                'payment' => $request->payment_method,
+                'nominal' => $price,
+                'transaction_date' => now(),
+                'status' => 'success',
+            ]);
+
+            if ($bundle && $bundle->slot !== null) {
+                $bundle->decrement('slot', $slots);
+            }
+
+            $updateData = [
+                'status' => 'pending',
+                'transaction_id' => $transactionId,
+            ];
+
+            if ((!$booking->outcome || $booking->outcome <= 0) && $bundle) {
+                $updateData['outcome'] = $bundle->calculateOutcome($slots);
+            }
+
+            $booking->update($updateData);
+        });
+
+        return redirect()->route('client.booking')->with('message', 'Payment confirmed successfully! Awaiting admin verification.');
     }
 
     public function destroy(Booking $booking, $id)

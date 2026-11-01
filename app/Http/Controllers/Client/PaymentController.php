@@ -10,9 +10,10 @@ use Illuminate\Http\Request;
 
 class PaymentController extends Controller
 {
-    public function index(TourBundle $bundle, Booking $booking)
+    public function index(TourBundle $bundle)
     {
-        return view("pages.packages.booking", compact('bundle', 'booking'));
+        $bundle->load('destinations');
+        return view("pages.packages.booking", compact('bundle'));
     }
 
     public function payment(TourBundle $bundle, Booking $booking)

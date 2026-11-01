@@ -21,8 +21,8 @@
             <!-- Price & Slot -->
             <div class="grid grid-cols-2 gap-4">
                 <div>
-                    <x-input-label for="edit_price" :value="__('Price ($)')" />
-                    <x-text-input id="edit_price" name="price" type="number" step="0.01" class="mt-1 block w-full"
+                    <x-input-label for="edit_price" :value="__('Price (Rp)')" />
+                    <x-text-input id="edit_price" name="price" type="number" step="1" class="mt-1 block w-full"
                         x-model="selectedBundle.price" required />
                     <div class="validation-error-container">
                         <x-input-error :messages="$errors->get('price')" class="mt-2" />
@@ -34,6 +34,28 @@
                         x-model="selectedBundle.slot" />
                     <div class="validation-error-container">
                         <x-input-error :messages="$errors->get('slot')" class="mt-2" />
+                    </div>
+                </div>
+            </div>
+
+            <!-- Special Offer / Bulk Discount Control -->
+            <div class="p-3.5 bg-amber-50/80 border border-amber-200/80 rounded-xl space-y-2">
+                <div class="flex items-center gap-1.5">
+                    <x-lucide-percent class="w-4 h-4 text-summer-1" />
+                    <span class="text-xs font-bold text-amber-900 uppercase tracking-wide">{{ __('Special Offer / Bulk Discount (Optional)') }}</span>
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <x-input-label for="edit_discount_min_slots" :value="__('Min Slots to Qualify')" />
+                        <x-text-input id="edit_discount_min_slots" name="discount_min_slots" type="number" min="2" class="mt-1 block w-full text-sm"
+                            placeholder="e.g. 3" x-model="selectedBundle.discount_min_slots" />
+                        <p class="text-[11px] text-amber-700/80 mt-1">Min slots required to get deal</p>
+                    </div>
+                    <div>
+                        <x-input-label for="edit_discount_rate" :value="__('Discount Percentage (%)')" />
+                        <x-text-input id="edit_discount_rate" name="discount_rate" type="number" step="0.5" min="1" max="100" class="mt-1 block w-full text-sm"
+                            placeholder="e.g. 10" x-model="selectedBundle.discount_rate" />
+                        <p class="text-[11px] text-amber-700/80 mt-1">Percentage off total (e.g. 10%)</p>
                     </div>
                 </div>
             </div>

@@ -29,32 +29,35 @@ class TransactionController extends Controller
             ->get();
 
         $transactions->transform(function ($transaction) {
-        if ($transaction->user && $transaction->user->bookings->isNotEmpty()) {
-            
-            $matchedBooking = $transaction->user->bookings->firstWhere('transaction_id', $transaction->id);
+            if ($transaction->user && $transaction->user->bookings->isNotEmpty()) {
+                $matchedBooking = $transaction->user->bookings->firstWhere('transaction_id', $transaction->id);
 
-            if (!$matchedBooking) {
-                $matchedBooking = $transaction->user->bookings
-                    ->where('user_id', $transaction->user_id)
-                    ->sortBy(function ($booking) use ($transaction) {
-                        return abs(strtotime($booking->created_at) - strtotime($transaction->created_at));
-                    })
-                    ->first();
+                if (!$matchedBooking) {
+                    $matchedBooking = $transaction->user->bookings
+                        ->where('user_id', $transaction->user_id)
+                        ->sortBy(function ($booking) use ($transaction) {
+                            return abs(strtotime($booking->created_at) - strtotime($transaction->created_at));
+                        })
+                        ->first();
+                }
+
+                $transaction->bundle_name = $matchedBooking?->bundle?->name ?? 'N/A';
+                $transaction->outcome = (float) ($matchedBooking?->outcome ?? 0);
+            } else {
+                $transaction->bundle_name = 'N/A';
+                $transaction->outcome = 0.0;
             }
 
-            $transaction->bundle_name = $matchedBooking?->bundle?->name ?? 'N/A';
-        } else {
-            $transaction->bundle_name = 'N/A';
-        }
+            $transaction->profit = (float) $transaction->nominal - (float) $transaction->outcome;
 
-        return $transaction;
-    });
+            return $transaction;
+        });
 
         $users = User::all();
-        $total = $transactions->sum('nominal');
-        $outcome = 123456;
-        $profit = $transactions->sum('nominal') - $outcome;
-        
+        $total = (float) $transactions->sum('nominal');
+        $outcome = (float) $transactions->sum('outcome');
+        $profit = $total - $outcome;
+
         return view("admin.transaction.dashboard", compact('transactions', 'users', 'total', 'outcome', 'profit'));
     }
 }
