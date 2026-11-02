@@ -141,7 +141,6 @@
                     description: '',
                     price: '',
                     slot: '',
-                    transportation_id: '',
                     destination_ids: []
                 },
 

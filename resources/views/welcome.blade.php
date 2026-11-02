@@ -124,15 +124,22 @@
       <div
         class="bg-white/90 backdrop-blur-sm rounded-2xl p-8 sm:p-12 shadow-lg border border-slate-100 flex flex-col sm:flex-row items-center justify-between gap-6">
         <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-emerald-600 block mb-1">Discover Your Next Journey</span>
           <h3 class="text-2xl sm:text-3xl font-bold text-slate-800">Ready to Explore More?</h3>
           <p class="text-slate-500 text-sm mt-1 max-w-lg">
-            Temukan paket wisata impian dan mulai petualangan tak terlupakan bersama TravelYuk.
+            Temukan paket wisata liburan atau tour satu destinasi pilihan dan mulai petualangan tak terlupakan bersama TravelYuk.
           </p>
         </div>
-        <a href="{{ route('packages') }}"
-          class="w-14 h-14 rounded-full border-2 border-slate-700 hover:border-ocean-4 hover:text-ocean-4 text-slate-700 flex items-center justify-center transition-all duration-300 hover:scale-110 shrink-0 shadow-sm">
-          <x-lucide-arrow-right class="w-6 h-6" />
-        </a>
+        <div class="flex items-center gap-3">
+          <a href="{{ route('tours') }}"
+            class="px-5 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold shadow-md shadow-emerald-600/25 transition">
+            Single Tours
+          </a>
+          <a href="{{ route('packages') }}"
+            class="px-5 py-3 rounded-xl bg-ocean-4 hover:bg-ocean-5 text-white text-xs sm:text-sm font-bold shadow-md shadow-ocean-4/25 transition">
+            All Packages
+          </a>
+        </div>
       </div>
     </section>
 
@@ -150,7 +157,6 @@
           description: '',
           price: '',
           slot: '',
-          transportation_id: '',
           destination_ids: []
         },
 

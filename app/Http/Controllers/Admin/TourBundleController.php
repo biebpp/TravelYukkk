@@ -18,10 +18,10 @@ class TourBundleController extends Controller
             ->when($search, function ($query, $search) {
                 $query->where(function ($q) use ($search) {
                     $q->where('name', 'like', "%{$search}%")
-                      ->orWhere('description', 'like', "%{$search}%")
-                      ->orWhereHas('destinations', function ($d) use ($search) {
-                          $d->where('name', 'like', "%{$search}%");
-                      });
+                        ->orWhere('description', 'like', "%{$search}%")
+                        ->orWhereHas('destinations', function ($d) use ($search) {
+                            $d->where('name', 'like', "%{$search}%");
+                        });
                 });
             })
             ->get();
@@ -58,7 +58,6 @@ class TourBundleController extends Controller
             'slot' => 'nullable|integer|min:1',
             'discount_min_slots' => 'nullable|integer|min:2',
             'discount_rate' => 'nullable|numeric|min:0|max:100',
-            'transportation_id' => 'nullable|exists:transportations,id',
             'destination_ids' => 'required|array|min:1',
             'destination_ids.*' => 'exists:destinations,id',
         ]);
@@ -68,7 +67,6 @@ class TourBundleController extends Controller
         DB::transaction(function () use ($validated, $costPerSlot) {
             $bundle = TourBundle::create([
                 'admin_id' => auth()->id(),
-                'transportation_id' => $validated['transportation_id'] ?? null,
                 'name' => $validated['name'],
                 'description' => $validated['description'],
                 'price' => $validated['price'],
@@ -113,7 +111,6 @@ class TourBundleController extends Controller
             'slot' => 'nullable|integer|min:1',
             'discount_min_slots' => 'nullable|integer|min:2',
             'discount_rate' => 'nullable|numeric|min:0|max:100',
-            'transportation_id' => 'nullable|exists:transportations,id',
             'destination_ids' => 'required|array|min:1',
             'destination_ids.*' => 'exists:destinations,id',
         ]);
@@ -122,7 +119,6 @@ class TourBundleController extends Controller
 
         DB::transaction(function () use ($bundle, $validated, $costPerSlot) {
             $bundle->update([
-                'transportation_id' => $validated['transportation_id'] ?? null,
                 'name' => $validated['name'],
                 'description' => $validated['description'],
                 'price' => $validated['price'],

@@ -19,6 +19,9 @@ Route::get('/packages', [ClientBookingController::class, 'packagesIndex'])->name
 Route::get('/packages/{bundle}', [PaymentController::class, 'index'])->middleware(['auth'])->name('payment');
 Route::get('/packages/{booking}/payment', [PaymentController::class, 'payment'])->middleware(['auth'])->name('payment.packages');
 
+Route::get('/tours', [ClientBookingController::class, 'toursIndex'])->name('tours');
+Route::get('/tours/{bundle}', [PaymentController::class, 'index'])->middleware(['auth'])->name('tours.booking');
+
 Route::match(['get', 'post'], '/get-coordinates', [GeocodingController::class, 'getCoordinates']);
 
 Route::middleware('auth')->group(function () {

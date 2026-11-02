@@ -11,9 +11,9 @@
 
                 <div class="hidden md:flex items-center gap-6 text-sm font-semibold text-slate-600">
                     <a href="/" class="hover:text-ocean-4 transition">Home</a>
-                    <a href="{{ route('packages') }}" class="text-ocean-4 font-bold">Packages</a>
-                    <a href="/#destinations" class="hover:text-ocean-4 transition">Tours</a>
-                    <a href="#" class="hover:text-ocean-4 transition">Contact</a>
+                    <a href="{{ route('packages') }}" class="hover:text-ocean-4 transition">Packages</a>
+                    <a href="{{ route('tours') }}" class="hover:text-ocean-4 transition">Tours</a>
+                    <a href="/#recommendations" class="hover:text-ocean-4 transition">Recommendations</a>
                 </div>
 
                 <div class="flex items-center gap-3">

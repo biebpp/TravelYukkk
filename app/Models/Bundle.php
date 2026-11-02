@@ -9,6 +9,6 @@ class Bundle extends Model
     protected $table = 'tour_bundles';
     protected $primaryKey = 'id';
     protected $fillable = [
-        'admin_id', 'transportation_id', 'description', 'name', 'slot', 'rating'
+        'admin_id', 'description', 'name', 'slot', 'rating'
     ];
 }

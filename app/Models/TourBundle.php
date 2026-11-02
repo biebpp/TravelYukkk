@@ -14,7 +14,6 @@ class TourBundle extends Model
     protected $table = 'tour_bundles';
     protected $fillable = [
         'admin_id',
-        'transportation_id',
         'name',
         'description',
         'price',
