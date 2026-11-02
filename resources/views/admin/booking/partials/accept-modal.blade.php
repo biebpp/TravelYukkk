@@ -99,7 +99,7 @@
                             id="accept_outcome" 
                             name="outcome" 
                             type="number" 
-                            step="1" 
+                            step="any" 
                             x-bind:min="selectedBooking.bundle ? Math.round(selectedBooking.bundle.price * 0.5 * (selectedBooking.slots_count || 1)) : 0"
                             class="pl-9 w-full text-sm font-bold bg-white dark:bg-slate-900" 
                             x-model="selectedBooking.outcome" 

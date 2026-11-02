@@ -2,8 +2,8 @@
     <div x-data="toursCatalog" class="min-h-screen bg-slate-50 text-slate-800 flex flex-col">
         <header class="relative text-white overflow-hidden">
             <div class="absolute inset-0">
-                <img class="w-full h-full object-cover object-center"
-                    src="{{ asset('images/1.png') }}" alt="Single Destination Tours">
+                <img class="w-full h-full object-cover object-center" src="{{ asset('images/1.png') }}"
+                    alt="Single Destination Tours">
                 <div class="absolute inset-0 bg-gradient-to-b from-[#02152c]/85 via-[#03254c]/75 to-[#02152c]/90"></div>
             </div>
 
@@ -17,8 +17,9 @@
                     <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight text-white mb-4 drop-shadow-sm">
                         Single Destination Tours & Day Trips
                     </h1>
-                    <p class="text-white/90 text-sm sm:text-base max-w-2xl mx-auto font-light leading-relaxed mb-8 drop-shadow">
-                        Immerse yourself deeply in Indonesia's most iconic natural landmarks. Carefully curated one-day 
+                    <p
+                        class="text-white/90 text-sm sm:text-base max-w-2xl mx-auto font-light leading-relaxed mb-8 drop-shadow">
+                        Immerse yourself deeply in Indonesia's most iconic natural landmarks. Carefully curated one-day
                         excursions focused entirely on one unforgettable destination.
                     </p>
 
@@ -52,12 +53,10 @@
                 <div>
                     <h2 class="text-xl font-bold text-slate-900 flex items-center gap-2">
                         <span>Single Destination Tours</span>
-                        <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">
-                            Day Trips
-                        </span>
                     </h2>
                     <p class="text-xs sm:text-sm text-slate-500 mt-0.5">
-                        Showing {{ $tours->count() }} tour{{ $tours->count() === 1 ? '' : 's' }} ready for immediate booking
+                        Showing {{ $tours->count() }} tour{{ $tours->count() === 1 ? '' : 's' }} ready for immediate
+                        booking
                     </p>
                 </div>
 

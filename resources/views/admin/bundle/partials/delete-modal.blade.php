@@ -4,7 +4,7 @@
         @method('DELETE')
 
         <h2 class="text-lg font-bold text-slate-900 dark:text-white">
-            {{ __('Are you sure you want to delete this bundle?') }}
+            {{ __('Are you sure you want to delete this tour?') }}
         </h2>
 
         <p class="mt-2 text-sm text-slate-500 dark:text-slate-400">
@@ -19,7 +19,7 @@
             </x-button>
 
             <x-danger-button>
-                {{ __('Delete Bundle') }}
+                {{ __('Delete Tour') }}
             </x-danger-button>
         </div>
     </form>

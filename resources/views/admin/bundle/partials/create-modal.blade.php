@@ -3,14 +3,15 @@
         @csrf
 
         <h2 class="text-xl font-bold text-slate-900 dark:text-white">
-            {{ __('Create New Tour Bundle') }}
+            {{ __('Create New Tour') }}
         </h2>
 
         <div class="mt-4 space-y-4">
             <div>
-                <x-input-label for="create_name" :value="__('Bundle Name')" />
+                <x-input-label for="create_name" :value="__('Tour / Destination Name')" />
                 <x-text-input id="create_name" name="name" type="text" class="mt-1 block w-full"
                     x-model="selectedBundle.name" required />
+                <p class="text-[11px] text-slate-400 mt-1">For single destination tours, use the exact destination name.</p>
                 <div class="validation-error-container">
                     <x-input-error :messages="$errors->get('name')" class="mt-2" />
                 </div>
@@ -42,19 +43,19 @@
                         <span class="text-xs font-bold text-rose-950 dark:text-rose-200 uppercase tracking-wide">{{ __('Base Outcome / Operational Cost (Rp)') }}</span>
                     </div>
                     <span class="text-[11px] text-rose-700 dark:text-rose-300 font-bold bg-white dark:bg-slate-900 px-2 py-0.5 rounded border border-rose-200 dark:border-rose-800 shadow-sm" x-show="selectedBundle.price">
-                        Min 50%: Rp <span x-text="Number(selectedBundle.price * 0.5).toLocaleString('id-ID')"></span>
+                        Min 50%: Rp <span x-text="Number(Math.round(selectedBundle.price * 0.5)).toLocaleString('id-ID')"></span>
                     </span>
                 </div>
-                <x-text-input id="create_cost_per_slot" name="cost_per_slot" type="number" step="1" 
-                    x-bind:min="selectedBundle.price ? selectedBundle.price * 0.5 : 0"
+                <x-text-input id="create_cost_per_slot" name="cost_per_slot" type="number" step="any" 
+                    x-bind:min="selectedBundle.price ? Math.round(selectedBundle.price * 0.5) : 0"
                     placeholder="e.g. 900000" class="mt-1 block w-full text-sm font-semibold"
-                    x-bind:class="selectedBundle.cost_per_slot && selectedBundle.price && Number(selectedBundle.cost_per_slot) < (Number(selectedBundle.price) * 0.5) ? 'border-rose-500 ring-1 ring-rose-500 bg-rose-50/50 dark:bg-rose-950/50' : ''"
+                    x-bind:class="selectedBundle.cost_per_slot && selectedBundle.price && Number(selectedBundle.cost_per_slot) < Math.round(Number(selectedBundle.price) * 0.5) ? 'border-rose-500 ring-1 ring-rose-500 bg-rose-50/50 dark:bg-rose-950/50' : ''"
                     x-model="selectedBundle.cost_per_slot" />
                 <p class="text-[11px] text-slate-500 dark:text-slate-400">Standard operational cost per slot. Cannot be below 50% of the bundle price.</p>
-                <template x-if="selectedBundle.cost_per_slot && selectedBundle.price && Number(selectedBundle.cost_per_slot) < (Number(selectedBundle.price) * 0.5)">
+                <template x-if="selectedBundle.cost_per_slot && selectedBundle.price && Number(selectedBundle.cost_per_slot) < Math.round(Number(selectedBundle.price) * 0.5)">
                     <p class="text-[11px] font-bold text-rose-600 dark:text-rose-400 flex items-center gap-1">
                         <x-lucide-alert-circle class="w-3.5 h-3.5 shrink-0" />
-                        <span>Cost per slot cannot be below 50% of bundle price (Min: Rp <span x-text="Number(selectedBundle.price * 0.5).toLocaleString('id-ID')"></span>)!</span>
+                        <span>Cost per slot cannot be below 50% of bundle price (Min: Rp <span x-text="Number(Math.round(selectedBundle.price * 0.5)).toLocaleString('id-ID')"></span>)!</span>
                     </p>
                 </template>
                 <div class="validation-error-container">
@@ -146,9 +147,9 @@
                 {{ __('Cancel') }}
             </x-button>
             <x-primary-button
-                x-bind:disabled="selectedBundle.cost_per_slot && selectedBundle.price && Number(selectedBundle.cost_per_slot) < (Number(selectedBundle.price) * 0.5)"
-                x-bind:class="selectedBundle.cost_per_slot && selectedBundle.price && Number(selectedBundle.cost_per_slot) < (Number(selectedBundle.price) * 0.5) ? 'opacity-50 cursor-not-allowed pointer-events-none' : ''">
-                {{ __('Create Bundle') }}
+                x-bind:disabled="selectedBundle.cost_per_slot && selectedBundle.price && Number(selectedBundle.cost_per_slot) < Math.round(Number(selectedBundle.price) * 0.5)"
+                x-bind:class="selectedBundle.cost_per_slot && selectedBundle.price && Number(selectedBundle.cost_per_slot) < Math.round(Number(selectedBundle.price) * 0.5) ? 'opacity-50 cursor-not-allowed pointer-events-none' : ''">
+                {{ __('Create Tour') }}
             </x-primary-button>
         </div>
     </form>

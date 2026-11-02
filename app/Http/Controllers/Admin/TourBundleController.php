@@ -40,7 +40,7 @@ class TourBundleController extends Controller
         }
 
         $price = (float) $request->input('price', 0);
-        $minCost = $price * 0.5;
+        $minCost = round($price * 0.5);
 
         $validated = $request->validate([
             'name' => 'required|string|max:255',
@@ -93,7 +93,7 @@ class TourBundleController extends Controller
         }
 
         $price = (float) $request->input('price', $bundle->price);
-        $minCost = $price * 0.5;
+        $minCost = round($price * 0.5);
 
         $validated = $request->validate([
             'name' => 'required|string|max:255',

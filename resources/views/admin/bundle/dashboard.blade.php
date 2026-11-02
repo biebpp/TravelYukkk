@@ -2,12 +2,12 @@
     <x-slot name="header">
         <div class="flex flex-col md:flex-row w-full justify-between items-start md:items-center gap-4">
             <h2 class="font-bold text-2xl text-slate-900 dark:text-white leading-tight whitespace-nowrap">
-                {{ __('Tour Bundle Dashboard') }}
+                {{ __('Tours Dashboard') }}
             </h2>
             <div class="flex items-center gap-2 sm:gap-3 w-full md:w-auto justify-end">
-                <x-search-bar :action="route('admin.bundles')" placeholder="Search tour bundles..." />
+                <x-search-bar :action="route('admin.bundles')" placeholder="Search tours..." />
                 <x-edit-button x-on:click="$dispatch('open-create-bundle')">
-                    {{ __('Add Tour Bundle') }}
+                    {{ __('Add Tour') }}
                 </x-edit-button>
             </div>
         </div>
@@ -87,11 +87,27 @@
                         </div>
                         
                         <div class="w-full">
+                            @php
+                                $isSingle = $bundle->destinations->count() === 1;
+                                $destName = $bundle->destinations->first()?->name;
+                                $displayName = $isSingle ? ($destName ?: $bundle->name) : $bundle->name;
+                            @endphp
                             <div class="flex items-center gap-2 flex-wrap">
-                                <p class="font-bold text-lg text-slate-900 dark:text-white">{{ $bundle->name }}</p>
+                                <p class="font-bold text-lg text-slate-900 dark:text-white">{{ $displayName }}</p>
+                                @if($isSingle)
+                                    <span class="inline-flex items-center gap-1 bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 text-xs font-bold px-2.5 py-0.5 rounded-full">
+                                        <x-lucide-map-pin class="w-3 h-3 text-emerald-600 dark:text-emerald-400" />
+                                        <span>Single Destination Tour</span>
+                                    </span>
+                                @else
+                                    <span class="inline-flex items-center gap-1 bg-ocean-1 dark:bg-ocean-950/60 text-ocean-5 dark:text-ocean-2 text-xs font-bold px-2.5 py-0.5 rounded-full">
+                                        <x-lucide-layers class="w-3 h-3 text-ocean-4" />
+                                        <span>Holiday Package ({{ $bundle->destinations->count() }} Destinations)</span>
+                                    </span>
+                                @endif
                                 @if($bundle->discount_min_slots && $bundle->discount_rate)
                                     <span class="inline-flex items-center gap-1 bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 text-xs font-semibold px-2.5 py-0.5 rounded-full">
-                                        <x-lucide-percent class="w-3 h-3 text-amber-600 dark:text-amber-400" />
+                                        <x-lucide-percent class="w-3 h-3 text-summer-1" />
                                         <span>{{ $bundle->discount_rate }}% OFF for {{ $bundle->discount_min_slots }}+ slots</span>
                                     </span>
                                 @endif

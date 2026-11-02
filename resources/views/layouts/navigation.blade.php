@@ -39,7 +39,7 @@
             </x-responsive-nav-link>
             <x-responsive-nav-link :href="route('admin.bundles')" :active="request()->routeIs('admin.bundles')"
                 class="rounded-lg">
-                {{ __('Tour Bundles') }}
+                {{ __('Tours') }}
             </x-responsive-nav-link>
             <x-responsive-nav-link :href="route('admin.transactions')" :active="request()->routeIs('admin.transactions')"
                 class="rounded-lg">

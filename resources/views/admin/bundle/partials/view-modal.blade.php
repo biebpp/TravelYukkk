@@ -6,7 +6,7 @@
                     <x-lucide-compass class="w-5 h-5" />
                 </div>
                 <div>
-                    <span class="text-[11px] font-bold tracking-wider text-ocean-4 dark:text-ocean-3 uppercase">Tour Bundle Information</span>
+                    <span class="text-[11px] font-bold tracking-wider text-ocean-4 dark:text-ocean-3 uppercase">Tour Information</span>
                     <h2 class="text-xl font-bold text-slate-900 dark:text-white leading-snug" x-text="selectedBundle.name"></h2>
                 </div>
             </div>
