@@ -130,6 +130,7 @@
         <x-footer class="mt-12" />
 
         @include('pages.packages.partials.view-modal')
+        <x-auth-required-modal />
     </div>
 
     <script>
@@ -150,6 +151,17 @@
                         destination_ids: (bundle.destinations || []).map(d => d.id.toString())
                     };
                     this.$dispatch('open-modal', 'view-bundle-modal');
+                },
+
+                handleBooking(id) {
+                    @auth
+                        window.location.href = `/packages/${id}`;
+                    @else
+                        this.$dispatch('close');
+                        setTimeout(() => {
+                            window.dispatchEvent(new CustomEvent('open-modal', { detail: 'auth-required-modal' }));
+                        }, 150);
+                    @endauth
                 }
             }));
         });

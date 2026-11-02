@@ -178,7 +178,6 @@ class SingleDestinationTourSeeder extends Seeder
                 ]
             );
 
-            // Sync exactly this 1 destination
             $bundle->destinations()->sync([$dest->id]);
         }
     }

@@ -426,6 +426,39 @@
                                         </div>
                                     </div>
                                 </div>
+
+                                @php
+                                    $relatedPackages = $bundle->destinations->flatMap->tourBundles->where('id', '!=', $bundle->id)->unique('id');
+                                @endphp
+
+                                @if($relatedPackages->isNotEmpty())
+                                    <div class="bg-white rounded-2xl overflow-hidden shadow-sm border border-slate-200/80 p-5 space-y-3">
+                                        <div class="flex items-center gap-2 text-slate-800">
+                                            <x-lucide-layers class="w-4 h-4 text-ocean-4 shrink-0" />
+                                            <h5 class="text-xs font-bold uppercase tracking-wider">This Destination is Mentioned in This Packages</h5>
+                                        </div>
+                                        <p class="text-[11px] text-slate-500 leading-relaxed">
+                                            Looking for a multi-destination journey? This destination is also featured in these curated travel packages:
+                                        </p>
+                                        <div class="space-y-2 pt-1">
+                                            @foreach($relatedPackages as $relPkg)
+                                                <div class="p-3 rounded-xl bg-slate-50 border border-slate-100 flex items-center justify-between gap-3 hover:bg-ocean-0/40 hover:border-ocean-2 transition">
+                                                    <div class="min-w-0">
+                                                        <p class="text-xs font-bold text-slate-900 truncate">{{ $relPkg->name }}</p>
+                                                        <p class="text-[11px] text-ocean-5 font-semibold mt-0.5">
+                                                            Rp {{ number_format($relPkg->price, 0, ',', '.') }}
+                                                            <span class="text-slate-400 font-normal">/ person</span>
+                                                        </p>
+                                                    </div>
+                                                    <a href="{{ route('payment', $relPkg->id) }}"
+                                                       class="shrink-0 px-2.5 py-1 text-[11px] font-bold rounded-lg bg-white border border-slate-200 text-ocean-5 hover:bg-ocean-4 hover:text-white hover:border-ocean-4 transition shadow-xs">
+                                                        View
+                                                    </a>
+                                                </div>
+                                            @endforeach
+                                        </div>
+                                    </div>
+                                @endif
                             </div>
                         </div>
                     </form>

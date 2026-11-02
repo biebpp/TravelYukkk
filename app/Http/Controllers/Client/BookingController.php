@@ -65,19 +65,23 @@ class BookingController extends Controller
     public function toursIndex(Request $request)
     {
         $search = $request->query('search');
-        $tours = TourBundle::with('destinations')
-            ->has('destinations', '=', 1)
-            ->when($search, function ($query, $search) {
-                $query->where(function ($q) use ($search) {
-                    $q->where('name', 'like', "%{$search}%")
-                        ->orWhere('description', 'like', "%{$search}%")
-                        ->orWhereHas('destinations', function ($d) use ($search) {
-                            $d->where('name', 'like', "%{$search}%")
-                                ->orWhere('address', 'like', "%{$search}%");
-                        });
-                });
-            })
-            ->get();
+        $tours = TourBundle::with([
+            'destinations.tourBundles' => function ($query) {
+                $query->has('destinations', '>', 1)->with('destinations');
+            }
+        ])
+        ->has('destinations', '=', 1)
+        ->when($search, function ($query, $search) {
+            $query->where(function ($q) use ($search) {
+                $q->where('name', 'like', "%{$search}%")
+                    ->orWhere('description', 'like', "%{$search}%")
+                    ->orWhereHas('destinations', function ($d) use ($search) {
+                        $d->where('name', 'like', "%{$search}%")
+                            ->orWhere('address', 'like', "%{$search}%");
+                    });
+            });
+        })
+        ->get();
 
         return view("pages.tours.index", compact('tours'));
     }

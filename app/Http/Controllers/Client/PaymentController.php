@@ -12,7 +12,11 @@ class PaymentController extends Controller
 {
     public function index(TourBundle $bundle)
     {
-        $bundle->load('destinations');
+        $bundle->load([
+            'destinations.tourBundles' => function ($query) use ($bundle) {
+                $query->where('tour_bundles.id', '!=', $bundle->id)->has('destinations', '>', 1)->with('destinations');
+            }
+        ]);
         return view("pages.packages.booking", compact('bundle'));
     }
 

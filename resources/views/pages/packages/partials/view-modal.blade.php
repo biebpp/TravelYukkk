@@ -102,11 +102,11 @@
             </template>
 
             <template x-if="selectedBundle.slot === null || selectedBundle.slot > 0">
-                <a :href="`/packages/${selectedBundle.id}`"
-                   class="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl bg-summer-1 hover:bg-orange-600 text-white text-xs sm:text-sm font-bold tracking-wide shadow-md shadow-orange-500/25 transition">
+                <button type="button" x-on:click="handleBooking(selectedBundle.id)"
+                    class="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl bg-summer-1 hover:bg-orange-600 text-white text-xs sm:text-sm font-bold tracking-wide shadow-md shadow-orange-500/25 transition">
                     <x-lucide-calendar-check class="w-4 h-4" />
                     <span>{{ __('Book Now') }}</span>
-                </a>
+                </button>
             </template>
         </div>
     </div>

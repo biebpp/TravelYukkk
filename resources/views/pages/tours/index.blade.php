@@ -1,6 +1,5 @@
 <x-head>
     <div x-data="toursCatalog" class="min-h-screen bg-slate-50 text-slate-800 flex flex-col">
-        <!-- Header -->
         <header class="relative text-white overflow-hidden">
             <div class="absolute inset-0">
                 <img class="w-full h-full object-cover object-center"
@@ -23,7 +22,6 @@
                         excursions focused entirely on one unforgettable destination.
                     </p>
 
-                    <!-- Search Bar -->
                     <div class="max-w-2xl mx-auto">
                         <form method="GET" action="{{ route('tours') }}"
                             class="relative flex items-center bg-white rounded-2xl p-2 shadow-2xl border border-white/20">
@@ -49,9 +47,7 @@
             </div>
         </header>
 
-        <!-- Main Catalog -->
         <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-10">
-            <!-- Header bar & counters -->
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-slate-200">
                 <div>
                     <h2 class="text-xl font-bold text-slate-900 flex items-center gap-2">
@@ -109,104 +105,27 @@
                         @php
                             $coverImage = $sampleImages[$tour->id % count($sampleImages)];
                             $isSoldOut = !is_null($tour->slot) && $tour->slot <= 0;
-                            $destination = $tour->destinations->first();
                         @endphp
-                        <div class="group relative bg-white rounded-2xl overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1.5 border border-slate-100 flex flex-col justify-between">
-                            <!-- Card Image -->
-                            <div class="relative h-56 w-full overflow-hidden bg-slate-100">
-                                <img class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-                                     src="{{ $coverImage }}"
-                                     alt="{{ $tour->name }}"
-                                     loading="lazy" />
-                                <div class="absolute inset-0 bg-gradient-to-t from-slate-950/85 via-black/25 to-transparent"></div>
-
-                                <!-- Badges (Top) -->
-                                <div class="absolute top-3 left-3 right-3 flex items-center justify-between gap-2">
-                                    <div class="flex items-center gap-1.5 flex-wrap">
-                                        @if(!is_null($tour->slot))
-                                            <span class="px-2.5 py-1 rounded-full text-xs font-semibold backdrop-blur-md {{ $tour->slot > 0 ? 'bg-emerald-700/80 text-white border border-emerald-300/30' : 'bg-rose-600/80 text-white' }}">
-                                                {{ $tour->slot > 0 ? $tour->slot . ' ' . __('Seats left') : __('Sold Out') }}
-                                            </span>
-                                        @endif
-
-                                        @if(!empty($tour->discount_min_slots) && !empty($tour->discount_rate))
-                                            <span class="px-2.5 py-1 rounded-full text-xs font-bold backdrop-blur-md bg-summer-1/90 text-white border border-orange-300/40 shadow-sm flex items-center gap-1">
-                                                <x-lucide-badge-percent class="w-3.5 h-3.5" />
-                                                <span>{{ $tour->discount_rate }}% OFF</span>
-                                            </span>
-                                        @endif
-                                    </div>
-
-                                    @if($tour->rating)
-                                        <span class="px-2 py-1 rounded-full bg-black/40 backdrop-blur-md text-amber-300 text-xs font-bold flex items-center gap-1 shadow-sm">
-                                            <x-lucide-star class="w-3 h-3 fill-amber-300 text-amber-300" />
-                                            <span>{{ number_format($tour->rating, 1) }}</span>
-                                        </span>
-                                    @endif
-                                </div>
-
-                                <!-- Title on Image -->
-                                <div class="absolute bottom-3 left-3 right-3 text-white">
-                                    <h3 class="text-base font-bold leading-tight drop-shadow-sm group-hover:text-amber-200 transition">
-                                        {{ $tour->name }}
-                                    </h3>
-                                    @if($destination)
-                                        <p class="text-xs text-slate-200 font-medium flex items-center gap-1 mt-1">
-                                            <x-lucide-map-pin class="w-3.5 h-3.5 text-emerald-400 shrink-0" />
-                                            <span class="truncate">{{ $destination->name }}</span>
-                                        </p>
-                                    @endif
-                                </div>
-                            </div>
-
-                            <!-- Card Body -->
-                            <div class="p-5 flex-1 flex flex-col justify-between">
-                                <div>
-                                    @if($destination && $destination->address)
-                                        <p class="text-[11px] text-slate-400 flex items-center gap-1 mb-2.5">
-                                            <x-lucide-navigation class="w-3 h-3 text-slate-400 shrink-0" />
-                                            <span class="truncate">{{ $destination->address }}</span>
-                                        </p>
-                                    @endif
-
-                                    <p class="text-xs text-slate-500 line-clamp-2 leading-relaxed">
-                                        {{ $tour->description }}
-                                    </p>
-                                </div>
-
-                                <!-- Card Footer: Price & Actions -->
-                                <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
-                                    <div>
-                                        <span class="text-[10px] uppercase tracking-wider text-slate-400 font-medium block">Price / Person</span>
-                                        <p class="text-base font-extrabold text-emerald-700">
-                                            Rp {{ number_format($tour->price, 0, ',', '.') }}
-                                        </p>
-                                    </div>
-
-                                    <div class="flex items-center gap-1.5 ml-auto">
-                                        <!-- View Detail Button -->
-                                        <button type="button" x-on:click="openViewModal({{ Js::from($tour) }})"
-                                            title="View Details"
-                                            class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition">
-                                            <span>Detail</span>
+                        <div x-data="{ tour: {{ Js::from($tour) }} }">
+                            <x-package-card :title="$tour->name" :price="$tour->price" :slots="$tour->slot"
+                                :discountMinSlots="$tour->discount_min_slots" :discountRate="$tour->discount_rate"
+                                :description="$tour->description" :destinations="$tour->destinations" :image="$coverImage">
+                                <x-slot:action>
+                                    @if ($isSoldOut)
+                                        <button type="button" disabled aria-disabled="true"
+                                            class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-gray-200 text-gray-400 text-xs font-semibold cursor-not-allowed pointer-events-none select-none">
+                                            <x-lucide-ban class="w-3.5 h-3.5" />
+                                            <span>Sold Out</span>
                                         </button>
-
-                                        <!-- Book Button -->
-                                        @if ($isSoldOut)
-                                            <button type="button" disabled aria-disabled="true"
-                                                class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-gray-200 text-gray-400 text-xs font-semibold cursor-not-allowed select-none">
-                                                <span>Sold</span>
-                                            </button>
-                                        @else
-                                            <button type="button" x-on:click="openBookingModal({{ Js::from($tour) }})"
-                                                class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition shadow-sm shadow-emerald-600/20">
-                                                <x-lucide-calendar-plus class="w-3.5 h-3.5" />
-                                                <span>Book</span>
-                                            </button>
-                                        @endif
-                                    </div>
-                                </div>
-                            </div>
+                                    @else
+                                        <button type="button" x-on:click="openViewModal(tour)"
+                                            class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-ocean-4 hover:bg-ocean-5 text-white text-xs font-semibold transition shadow-sm">
+                                            <span>Details</span>
+                                            <x-lucide-arrow-right class="w-3.5 h-3.5" />
+                                        </button>
+                                    @endif
+                                </x-slot:action>
+                            </x-package-card>
                         </div>
                     @endforeach
                 </div>
@@ -215,14 +134,10 @@
 
         <x-footer class="mt-12" />
 
-        <!-- Detail Modal -->
         @include('pages.tours.partials.view-modal')
-
-        <!-- Booking Modal -->
-        @include('pages.tours.partials.booking-modal')
+        <x-auth-required-modal />
     </div>
 
-    <!-- Alpine State Script -->
     <script>
         document.addEventListener('alpine:init', () => {
             Alpine.data('toursCatalog', () => ({
@@ -234,66 +149,31 @@
                     slot: null,
                     discount_min_slots: null,
                     discount_rate: null,
-                    destination: null
+                    destination: null,
+                    related_packages: []
                 },
-                bookingSlots: 1,
-                paymentAction: 'pay_now',
 
                 openViewModal(tour) {
+                    const dest = (tour.destinations && tour.destinations.length) ? tour.destinations[0] : null;
                     this.selectedTour = {
                         ...tour,
-                        destination: (tour.destinations && tour.destinations.length) ? tour.destinations[0] : null
+                        destination: dest,
+                        related_packages: dest && dest.tour_bundles ? dest.tour_bundles : []
                     };
                     this.$dispatch('open-modal', 'view-tour-modal');
                 },
 
-                openBookingModal(tour) {
-                    this.selectedTour = {
-                        ...tour,
-                        destination: (tour.destinations && tour.destinations.length) ? tour.destinations[0] : null
-                    };
-                    this.bookingSlots = 1;
-                    this.paymentAction = 'pay_now';
-                    // Close view modal if open
-                    this.$dispatch('close');
-                    setTimeout(() => {
-                        this.$dispatch('open-modal', 'book-tour-modal');
-                    }, 50);
-                },
-
-                incrementSlots() {
-                    const max = this.selectedTour.slot !== null ? this.selectedTour.slot : 99;
-                    if (this.bookingSlots < max) {
-                        this.bookingSlots++;
-                    }
-                },
-
-                decrementSlots() {
-                    if (this.bookingSlots > 1) {
-                        this.bookingSlots--;
-                    }
-                },
-
-                get isDiscountActive() {
-                    return this.selectedTour.discount_min_slots &&
-                        this.selectedTour.discount_rate &&
-                        this.bookingSlots >= this.selectedTour.discount_min_slots;
-                },
-
-                get calculatedDiscount() {
-                    if (this.isDiscountActive) {
-                        const subtotal = (this.selectedTour.price || 0) * this.bookingSlots;
-                        return subtotal * (this.selectedTour.discount_rate / 100);
-                    }
-                    return 0;
-                },
-
-                get calculatedTotal() {
-                    const subtotal = (this.selectedTour.price || 0) * this.bookingSlots;
-                    return Math.max(0, subtotal - this.calculatedDiscount);
+                handleBooking(id) {
+                    @auth
+                        window.location.href = `/packages/${id}`;
+                    @else
+                        this.$dispatch('close');
+                        setTimeout(() => {
+                            window.dispatchEvent(new CustomEvent('open-modal', { detail: 'auth-required-modal' }));
+                        }, 150);
+                    @endauth
                 }
             }));
         });
     </script>
 </x-head>
-

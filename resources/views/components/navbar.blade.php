@@ -3,10 +3,13 @@
         <img src="{{ asset('images/WLogo_nocut.svg') }}" alt="Logo" class="h-12 w-auto">
     </a>
     <div class="w-full flex gap-8 justify-center">
-        <a href="/" class="cursor-pointer hover:text-ocean-2 transition {{ request()->routeIs('index') ? 'text-summer-2 font-bold' : '' }}">Home</a>
-        <a href="{{ route('packages') }}" class="cursor-pointer hover:text-ocean-2 transition {{ request()->routeIs('packages') ? 'text-summer-2 font-bold' : '' }}">Packages</a>
-        <a href="{{ route('tours') }}" class="cursor-pointer hover:text-ocean-2 transition {{ request()->routeIs('tours*') ? 'text-summer-2 font-bold' : '' }}">Tours</a>
-        <a href="/#recommendations" class="cursor-pointer hover:text-ocean-2 transition">Recommendations</a>
+        <a href="/"
+            class="cursor-pointer hover:text-ocean-2 transition {{ request()->routeIs('index') ? 'text-summer-2 font-bold' : '' }}">Home</a>
+        <a href="{{ route('packages') }}"
+            class="cursor-pointer hover:text-ocean-2 transition {{ request()->routeIs('packages') ? 'text-summer-2 font-bold' : '' }}">Packages</a>
+        <a href="{{ route('tours') }}"
+            class="cursor-pointer hover:text-ocean-2 transition {{ request()->routeIs('tours*') ? 'text-summer-2 font-bold' : '' }}">Tours</a>
+        <a href="#" class="cursor-pointer hover:text-ocean-2 transition">Contact</a>
     </div>
     <div class="flex justify-end">
         @auth

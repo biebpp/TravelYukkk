@@ -17,7 +17,6 @@
         </div>
 
         <div class="mt-5 space-y-5 text-sm">
-            <!-- Key Details -->
             <div class="grid grid-cols-2 gap-3">
                 <div class="p-3.5 rounded-xl bg-emerald-50/70 border border-emerald-100">
                     <div class="flex items-center gap-1.5 text-emerald-700 text-xs font-medium mb-1">
@@ -41,7 +40,6 @@
                 </div>
             </div>
 
-            <!-- Destination Info Box -->
             <template x-if="selectedTour.destination">
                 <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/80">
                     <span class="text-xs font-bold text-slate-700 uppercase tracking-wider block mb-2">
@@ -57,7 +55,6 @@
                 </div>
             </template>
 
-            <!-- Special Offer Banner -->
             <template x-if="selectedTour.discount_min_slots && selectedTour.discount_rate">
                 <div class="p-3.5 rounded-xl bg-gradient-to-r from-amber-50 to-orange-50 border border-amber-200/80 flex items-center justify-between text-xs">
                     <div class="flex items-center gap-2">
@@ -75,15 +72,49 @@
                 </div>
             </template>
 
-            <!-- Description -->
             <div>
                 <span class="text-xs font-bold text-slate-700 uppercase tracking-wider block mb-2">
                     Tour Overview & Highlights
                 </span>
-                <div class="p-4 rounded-xl bg-slate-50 border border-slate-100 max-h-48 overflow-y-auto">
+                <div class="p-4 rounded-xl bg-slate-50 border border-slate-100 max-h-40 overflow-y-auto">
                     <p class="text-slate-600 text-xs sm:text-sm leading-relaxed whitespace-pre-line"
                        x-text="selectedTour.description || 'No detailed overview provided for this single destination tour.'"></p>
                 </div>
+            </div>
+
+            <div class="pt-2">
+                <div class="flex items-center gap-2 mb-2.5">
+                    <x-lucide-layers class="w-4 h-4 text-ocean-4 shrink-0" />
+                    <span class="text-xs font-bold text-slate-800 uppercase tracking-wider">
+                        This Destination is Mentioned in This Packages
+                    </span>
+                </div>
+
+                <template x-if="selectedTour.related_packages && selectedTour.related_packages.length">
+                    <div class="space-y-2 max-h-44 overflow-y-auto pr-1">
+                        <template x-for="pkg in selectedTour.related_packages" :key="pkg.id">
+                            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80 flex items-center justify-between gap-3 hover:bg-ocean-0/40 hover:border-ocean-2 transition">
+                                <div class="min-w-0">
+                                    <p class="text-xs font-bold text-slate-900 truncate" x-text="pkg.name"></p>
+                                    <p class="text-[11px] text-ocean-5 font-semibold mt-0.5">
+                                        Rp <span x-text="Number(pkg.price || 0).toLocaleString('id-ID')"></span>
+                                        <span class="text-slate-400 font-normal">/ person</span>
+                                    </p>
+                                </div>
+                                <a :href="`/packages/${pkg.id}`"
+                                   class="shrink-0 px-3 py-1.5 text-xs font-bold rounded-lg bg-white border border-slate-200 text-ocean-5 hover:bg-ocean-4 hover:text-white hover:border-ocean-4 transition shadow-xs">
+                                    View Package
+                                </a>
+                            </div>
+                        </template>
+                    </div>
+                </template>
+
+                <template x-if="!selectedTour.related_packages || !selectedTour.related_packages.length">
+                    <div class="p-3 rounded-xl bg-slate-50 border border-slate-100 text-xs text-slate-400 italic">
+                        This destination is exclusively available as a standalone single destination tour.
+                    </div>
+                </template>
             </div>
         </div>
 
@@ -102,13 +133,12 @@
             </template>
 
             <template x-if="selectedTour.slot === null || selectedTour.slot > 0">
-                <button type="button" x-on:click="openBookingModal(selectedTour)"
+                <button type="button" x-on:click="handleBooking(selectedTour.id)"
                     class="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold tracking-wide shadow-md shadow-emerald-600/25 transition">
                     <x-lucide-calendar-check class="w-4 h-4" />
-                    <span>{{ __('Book This Tour') }}</span>
+                    <span>{{ __('Book Now') }}</span>
                 </button>
             </template>
         </div>
     </div>
 </x-modal>
-
